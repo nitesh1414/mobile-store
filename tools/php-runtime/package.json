@@ -1,0 +1,13 @@
+{
+  "name": "mobistock-runtime",
+  "private": true,
+  "type": "module",
+  "description": "PHP 8.4 (WebAssembly) web server used for local development of MobiStock",
+  "scripts": {
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "@php-wasm/node": "3.1.67",
+    "@php-wasm/universal": "3.1.67"
+  }
+}
