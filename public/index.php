@@ -11,6 +11,27 @@ declare(strict_types=1);
 
 use MobiStock\Core\App;
 
+// public/ is an implementation detail, never part of the address: the app
+// lives at the install directory (or at / when public/ is the document root).
+// A request that still carries the segment gets one permanent redirect to the
+// clean URL, so links and cookies stay in scope instead of 404ing. Requests
+// that arrive already clean never enter this block.
+$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$scriptDir = rtrim(str_replace('/index.php', '', $scriptName), '/');
+$installBase = str_ends_with($scriptDir, '/public')
+    ? substr($scriptDir, 0, -strlen('/public'))
+    : $scriptDir;
+$publicPrefix = $installBase . '/public';
+
+$requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '/';
+
+if ($requestPath === $publicPrefix || str_starts_with($requestPath, $publicPrefix . '/')) {
+    $target = substr($requestPath, strlen($publicPrefix)) ?: '/';
+    $query = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+    header('Location: ' . $installBase . $target . ($query !== null ? '?' . $query : ''), true, 301);
+    exit;
+}
+
 define('MOBISTOCK_START', microtime(true));
 define('MOBISTOCK_ROOT', dirname(__DIR__));
 

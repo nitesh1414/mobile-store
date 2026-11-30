@@ -33,25 +33,34 @@ final class Request
         $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
         $uri = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
 
-        // The script name normally ends in /index.php; if the host rewrote the
-        // request to the front controller some other way, fall back to the
-        // directory it lives in.
         $scriptDir = rtrim(str_replace('/index.php', '', $script), '/');
-        if ($scriptDir === '' || $script === '') {
-            return '';
+
+        // If the project root forwards into public/ with a rewrite (the
+        // .htaccess that ships for shared hosting), SCRIPT_NAME is
+        // /LIVEpro/mobile-app/public/index.php while the visitor's URL is
+        // /LIVEpro/mobile-app/login. The /public segment is an artefact of the
+        // rewrite and must not appear in the base, or every generated link
+        // would point at /LIVEpro/mobile-app/public/... and 404.
+        if (str_ends_with($scriptDir, '/public')) {
+            $scriptDir = substr($scriptDir, 0, -strlen('/public'));
         }
 
-        // A redirect to /login from a URI that already starts with the script
-        // directory is a no-match for the base; guard against that by only
-        // accepting a prefix that actually appears at the start of the URI.
-        if (str_starts_with($uri, $scriptDir . '/') || $uri === $scriptDir) {
+        // A server that reports only index.php knows nothing about a prefix.
+        if ($scriptDir !== '' && (str_starts_with($uri, $scriptDir . '/') || $uri === $scriptDir)) {
             return $scriptDir;
         }
 
-        // Fall back to the APP_BASE_URL override for hosts whose SCRIPT_NAME
-        // does not reflect the public path (proxies, some cPanel setups).
+        // Anything else: derive the base from where the front controller is
+        // reached. When the request maps to public/index.php we cannot trust
+        // SCRIPT_NAME, so use the directory of the request instead.
         $configured = \MobiStock\Core\Config::get('APP_BASE_URL');
-        return is_string($configured) ? rtrim($configured, '/') : '';
+        if (is_string($configured) && $configured !== '') {
+            return rtrim($configured, '/');
+        }
+
+        // Last resort for the rewrite case: strip a trailing /public from the
+        // script directory even though the URI did not match it directly.
+        return $scriptDir;
     }
 
     public static function capture(): self

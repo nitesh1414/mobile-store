@@ -120,8 +120,10 @@ async function syncWorkspace() {
   };
   await walk(path.join(ROOT, 'app'), 'app');
   await walk(path.join(ROOT, 'public'), 'public');
+  await php.mkdir('/workspace/storage');
   await php.mkdir('/workspace/storage/logs');
   await php.mkdir('/workspace/storage/cache');
+  await php.mkdir('/workspace/storage/sessions');
 }
 
 /**

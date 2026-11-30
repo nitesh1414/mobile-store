@@ -171,6 +171,9 @@ To test a sub-directory install locally:
 php -S localhost:80 -t public public/router.php     # serves at /
 ```
 
+Opening `.../public/login` directly also works: the address is rewritten to
+`.../login` with a 301, so `public/` never appears twice in a URL.
+
 #### Sanity check
 
 Whatever you choose, `GET /login` should return the sign-in page and
@@ -178,6 +181,34 @@ Whatever you choose, `GET /login` should return the sign-in page and
 own **"Not Found"** page with `Apache/2.4.x Server at localhost Port 80` in the
 footer, Apache never reached PHP — that is a document-root or
 `AllowOverride`/`mod_rewrite` problem, not an application error.
+
+#### If signing in bounces you back to the login page
+
+The form is guarded by a CSRF token tied to your PHP session, so a session the
+server cannot persist looks exactly like a wrong password. `GET /health` reports
+what the app is actually using:
+
+```json
+"session": { "save_path": "...", "writable": true,
+             "cookie_path": "/LIVEpro/mobile-app/", "base_path": "/LIVEpro/mobile-app",
+             "started": true }
+```
+
+Check, in order:
+
+1. **`writable` is `false`** — PHP cannot write session files. Point it at a
+   directory the web-server user owns, in `php.ini`:
+   `session.save_path = "C:/xampp/tmp"`. The app prefers `storage/sessions/`
+   when that directory is writable and silently falls back to PHP's default
+   when it is not.
+2. **`cookie_path` does not match the address bar** — the cookie is scoped to
+   the install directory so other apps on the same `localhost` cannot clobber
+   it. If you moved the folder, the derived path is wrong; set `APP_BASE_URL`
+   in `.env` (for example `APP_BASE_URL=/LIVEpro/mobile-app`).
+3. **An expired form** — submitting a page left open overnight now redirects to
+   `/login` with *"Your session expired"* instead of showing a bare 419 page.
+
+`storage/logs/php-error.log` records anything PHP itself complained about.
 
 ### Demo logins
 

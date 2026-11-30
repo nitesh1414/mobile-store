@@ -11,7 +11,16 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Everything into public/, which owns the real front controller.
+    # Someone typed .../public/... into the address bar. public/ is an
+    # implementation detail, not part of the address, so send them to the clean
+    # URL rather than serving the same page from two places.
+    RewriteRule ^(.*)/public(/(.*))?$ /$1/$3 [R=301,L]
+
+    # Same thing when the project sits at the domain root and the URL is
+    # /public/...: strip the segment instead of prefixing it again.
+    RewriteRule ^public(/(.*))?$ /$1 [R=301,L]
+
+    # Everything else into public/, which owns the real front controller.
     RewriteCond %{REQUEST_URI} !^/.*/public/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

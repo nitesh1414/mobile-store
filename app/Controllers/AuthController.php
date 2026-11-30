@@ -93,6 +93,21 @@ final class AuthController extends Controller
     public function health(): Response
     {
         $status = ['status' => 'ok', 'app' => 'MobiStock', 'php' => PHP_VERSION, 'time' => date('c')];
+
+        // Sign-in trouble is nearly always a session that cannot be written or
+        // a cookie the browser will not send back, so expose both here. This is
+        // a health probe for the operator, not a secret: it names paths, never
+        // their contents.
+        $savePath = (string) ini_get('session.save_path');
+        $sessionFileDir = $savePath !== '' ? $savePath : (string) sys_get_temp_dir();
+        $status['session'] = [
+            'save_path'  => $sessionFileDir,
+            'writable'   => is_writable($sessionFileDir),
+            'cookie_path' => (string) (\MobiStock\Core\Session::cookiePath()),
+            'base_path'  => \MobiStock\Core\Request::basePath(),
+            'started'    => session_status() === PHP_SESSION_ACTIVE,
+        ];
+
         try {
             $status['database'] = 'connected';
             $status['users'] = (int) Database::scalar('SELECT COUNT(*) FROM users');

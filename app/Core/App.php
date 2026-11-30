@@ -66,11 +66,17 @@ final class App
             return Response::json(['ok' => false, 'error' => $message], $status);
         }
 
-        if ($status === 401 || $status === 403 || $status === 419) {
+        // A lost session or an expired CSRF token is not a dead end: send the
+        // user back to the sign-in form with the reason, where a fresh token is
+        // issued. Showing a bare 419 page there used to be a trap, because the
+        // browser's session cookie had already gone and no form could recover.
+        if ($status === 401 || $status === 419) {
             Session::flash('error', $message);
-            if ($status === 401) {
-                return Response::redirect('/login');
-            }
+            return Response::redirect('/login');
+        }
+
+        if ($status === 403) {
+            Session::flash('error', $message);
         }
 
         try {

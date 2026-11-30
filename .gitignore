@@ -4,6 +4,8 @@
 /storage/logs/*.log
 /storage/cache/*
 !storage/cache/.gitkeep
+/storage/sessions/*
+!storage/sessions/.gitkeep
 /.env
 
 # --- local development runtime (see tools/php-runtime/README.md) -----------

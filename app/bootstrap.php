@@ -27,9 +27,25 @@ if (PHP_SAPI !== 'cli') {
     ini_set('display_errors', '1');
 }
 
-$logDir = MOBISTOCK_ROOT . '/storage/logs';
+$storageDir = MOBISTOCK_ROOT . '/storage';
+foreach (['/logs', '/cache', '/sessions'] as $sub) {
+    $dir = $storageDir . $sub;
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+}
+
+$logDir = $storageDir . '/logs';
 if (is_dir($logDir) && is_writable($logDir)) {
     ini_set('error_log', $logDir . '/php-error.log');
+}
+
+// Keep sessions out of PHP's shared default directory when ours is usable.
+// Done here, before anything starts a session: changing the save path once a
+// session exists does nothing, and some SAPI builds abort on the attempt.
+$sessionDir = $storageDir . '/sessions';
+if (is_dir($sessionDir) && is_writable($sessionDir)) {
+    ini_set('session.save_path', $sessionDir);
 }
 
 MobiStock\Core\Config::boot(MOBISTOCK_ROOT);
