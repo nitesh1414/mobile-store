@@ -31,11 +31,14 @@ final class StockController extends Controller
         );
 
         $totals = Database::first(
-            'SELECT COUNT(*) products,
-                    SUM(CASE WHEN COALESCE(v.stock,0) <= p.low_stock_at THEN 1 ELSE 0 END) low,
-                    SUM(CASE WHEN COALESCE(v.stock,0) = 0 THEN 1 ELSE 0 END) out,
-                    SUM(COALESCE(v.stock,0) * p.cost_price) value,
-                    SUM(CASE WHEN p.tracking = ? THEN COALESCE(v.stock,0) ELSE 0 END) handsets
+            // Aliases are back-quoted: "out" is a reserved word in MySQL and
+            // MariaDB, and an unquoted one is a syntax error there (SQLite
+            // accepts it, which is how this reached a real server).
+            'SELECT COUNT(*) `products`,
+                    SUM(CASE WHEN COALESCE(v.stock,0) <= p.low_stock_at THEN 1 ELSE 0 END) `low`,
+                    SUM(CASE WHEN COALESCE(v.stock,0) = 0 THEN 1 ELSE 0 END) `out`,
+                    SUM(COALESCE(v.stock,0) * p.cost_price) `value`,
+                    SUM(CASE WHEN p.tracking = ? THEN COALESCE(v.stock,0) ELSE 0 END) `handsets`
                FROM products p LEFT JOIN v_product_stock v ON v.product_id = p.id
               WHERE p.is_active = 1',
             ['imei']

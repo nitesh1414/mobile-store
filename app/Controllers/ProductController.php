@@ -88,10 +88,10 @@ final class ProductController extends Controller
         );
 
         $summary = Database::first(
-            'SELECT COUNT(*) products,
-                    SUM(CASE WHEN p.is_active = 1 THEN 1 ELSE 0 END) active,
-                    SUM(CASE WHEN COALESCE(v.stock,0) <= p.low_stock_at AND p.is_active = 1 THEN 1 ELSE 0 END) low,
-                    SUM(COALESCE(v.stock, 0) * p.cost_price) value
+            'SELECT COUNT(*) `products`,
+                    SUM(CASE WHEN p.is_active = 1 THEN 1 ELSE 0 END) `active`,
+                    SUM(CASE WHEN COALESCE(v.stock,0) <= p.low_stock_at AND p.is_active = 1 THEN 1 ELSE 0 END) `low`,
+                    SUM(COALESCE(v.stock, 0) * p.cost_price) `value`
                FROM products p LEFT JOIN v_product_stock v ON v.product_id = p.id'
         );
 

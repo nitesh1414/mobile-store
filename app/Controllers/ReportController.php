@@ -258,7 +258,7 @@ final class ReportController extends Controller
         $period = date('m/Y', strtotime($from));
 
         $output = Database::select(
-            "SELECT p.gst_rate, COALESCE(SUM(si.line_total), 0) taxable, COUNT(*) lines,
+            "SELECT p.gst_rate, COALESCE(SUM(si.line_total), 0) taxable, COUNT(*) `lines`,
                     COALESCE(SUM(CASE WHEN p.gst_rate > 0
                         THEN si.line_total - (si.line_total / (1 + p.gst_rate / 100)) ELSE 0 END), 0) gst
                FROM sale_items si

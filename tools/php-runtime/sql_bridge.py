@@ -325,9 +325,64 @@ def _rewrite_functions(sql: str) -> str:
     return sql
 
 
+def _backticks_to_quotes(sql: str) -> str:
+    """Rewrite MySQL `identifier` quoting into SQLite "identifier" quoting.
+
+    The application back-quotes aliases that collide with reserved words
+    (`out`, `lines`). MySQL and SQLite both accept a quoted identifier, but
+    only with their own quote character, so the harness must translate or it
+    would reject SQL that the real server runs happily. Escaped backticks
+    (```` `` ````) become doubled double-quotes, which is how SQLite escapes one.
+    """
+    out: list[str] = []
+    in_squote = in_dquote = False
+    i = 0
+    while i < len(sql):
+        ch = sql[i]
+        if in_squote:
+            out.append(ch)
+            if ch == "'":
+                if i + 1 < len(sql) and sql[i + 1] == "'":
+                    out.append("'")
+                    i += 2
+                    continue
+                in_squote = False
+            i += 1
+            continue
+        if in_dquote:
+            out.append(ch)
+            if ch == '"':
+                in_dquote = False
+            i += 1
+            continue
+        if ch == "'":
+            in_squote = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == '"':
+            in_dquote = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "`":
+            j = sql.find("`", i + 1)
+            if j == -1:
+                out.append(ch)
+                i += 1
+                continue
+            body = sql[i + 1:j].replace("``", "`").replace('"', '""')
+            out.append('"' + body + '"')
+            i = j + 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
 def translate(sql: str) -> str:
     """Translate a MySQL DML/expression statement for SQLite."""
-    return _rewrite_functions(strip_comments(sql).strip().rstrip(";"))
+    return _rewrite_functions(_backticks_to_quotes(strip_comments(sql).strip().rstrip(";")))
 
 
 # ------------------------------------------------------------------------ DDL
