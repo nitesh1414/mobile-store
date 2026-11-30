@@ -1,0 +1,746 @@
+<?php 
+require_once("db.php");
+
+
+if(isset($_POST['update']))
+			{
+				 $bill=mysql_real_escape_string($_POST['bill']);
+			$supplier=mysql_real_escape_string($_POST['supplier']);
+			$product=mysql_real_escape_string($_POST['product']);
+			$cat=mysql_real_escape_string($_POST['cat']);
+			$bar=mysql_real_escape_string($_POST['bar']);
+			$model=mysql_real_escape_string($_POST['model']);
+			$imei1=mysql_real_escape_string($_POST['imei1']);
+			$imei2=mysql_real_escape_string($_POST['imei2']);
+			$battery=mysql_real_escape_string($_POST['battery']);
+			$charge=mysql_real_escape_string($_POST['charge']);
+			$total=mysql_real_escape_string($_POST['total']);
+			$mrp=mysql_real_escape_string($_POST['mrp']);
+			$color1=mysql_real_escape_string($_POST['color1']);
+			
+			
+			$selected_date=$_POST['t_date'];
+		  	$selected_date=strtotime( $selected_date );
+			$mysqldate = date( 'Y-m-d', $selected_date );
+			$t_date=$mysqldate;
+			 
+			 //$query="insert into stock_entries values(NULL,'$bill','$supplier','$t_date','$product','$cat','$bar','$model','$imei1','$imei2','$battery','$charge','$total')" ;
+			 
+			    //$edit2= mysql_query ("update  transactions set subtotal='$total'   where bill_no='$bill' && type='entry' ");
+		 	 $edit1=   ("update  stock_entries set product_id='$product',cat_id='$cat',bar='$bar',model_no='$model',imei_1='$imei1',imei_2='$imei2',battery_no='$battery',charger_no='$charge',total='$total',mrp='$mrp',colour='$color1'    where id='".$_POST['id']."'  ");
+			 
+			  
+
+			 if(mysql_query($edit1))
+			{
+				header("Location:purchase_edit.php?id1=".$_POST['bill'] );
+			}
+				 
+			}	
+				
+			if(isset($_POST['back']))
+			{
+				header("Location:purchase_edit.php?id1=".$_POST['bill'] );
+			}
+			 if(isset($_GET['id1']))
+			 { 
+			 $get=$_GET['id1'];
+			//print_r($get); 
+			 $edit= mysql_fetch_assoc(mysql_query("select * from  stock_entries  where id='$get' "));
+		//	print_r($edit); 
+			  }		
+
+?>
+	 <script type="text/javascript" src="js/jquery.date_input.js"></script>
+<link rel="stylesheet" href="js/date_input.css" type="text/css">
+<link rel="stylesheet" href="js/chosen.css">
+<script type="text/javascript">$(function() {
+  $("#datefield").date_input();
+   $("#due").date_input();
+    $("#order_date").date_input();
+	 $("#challan_date").date_input();
+});</script>
+<link rel="stylesheet" href="jqueryui.css">
+<script src="jquery.js"></script>
+<script src="jqueryui.js"></script>
+	<script>
+	$("document").ready(function(){
+	  $(function() {
+					$( "#datepicker11" ).datepicker({
+					  changeMonth: true,
+					  changeYear: true,
+					  numberOfMonths: 1,
+					  showButtonPanel: true
+					});
+				});
+				 
+	 
+});</script>
+
+
+<!-- <link rel="stylesheet" type="text/css" href="jquery.autocomplete.css" />-->
+  <script>
+// AJAX call for autocomplete 
+$(document).ready(function(){
+	$("#billnumber").change(function(){
+		$.ajax({
+		type: "POST",
+		url: "readbillnumber.php",
+		data:'keyword='+$(this).val(),
+		beforeSend: function(){
+			$("#billnumber").css("background","#FFF url(LoaderIcon.gif) no-repeat 165px");
+		},
+		success: function(data){
+			$("#suggesstion-box").show();
+			$("#suggesstion-box").html(data);
+			$("#billnumber").css("background","#FFF");
+		}
+		});
+	});
+	/* $("#customer2").autocomplete("customer.php", {
+		width: 160,
+		autoFill: true,
+		selectFirst: false
+	}); 
+	
+	$("#customer2").blur(function(){
+					//alert(1);
+					var id = $("#customer2").val();
+					//alert(id);
+					$("#getdata").load("rd.php?id="+id);
+				});*/
+				
+				
+
+});
+//To select country name
+
+</script>
+	
+<script type="text/javascript">
+$().ready(function() {
+	
+	
+	function log(event, data, formatted) {
+		$("<li>").html( !data ? "No match!" : "Selected: " + formatted).appendTo("#result");
+	}
+	
+	function formatItem(row) {
+		return row[0] + " (<strong>id: " + row[1] + "</strong>)";
+	}
+	function formatResult(row) {
+		return row[0].replace(/(<.+?>)/gi, '');
+	}
+	
+	
+	/*$("#vat").autocomplete("vat.php", {
+		width: 160,
+		autoFill: true,
+		selectFirst: false
+	}); 
+		
+	$("#salesman").autocomplete("employee.php", {
+		width: 160,
+		autoFill: true,
+		selectFirst: false
+	});	*/
+
+	
+});
+
+
+</script>
+
+		
+		<script type="text/javascript" src="js/jquery-dynamic-form.js"></script>
+		<script type="text/javascript">
+			$(document).ready(function(){	
+				$("#duplicate").dynamicForm("#plus", "#minus", {limit:50, createColor: 'yellow',removeColor: 'red'});
+				
+			});
+		</script>
+		
+		
+	
+		<!-- AJAX SUCCESS TEST FONCTION	
+			<script>function callSuccessFunction(){alert("success executed")}
+					function callFailFunction(){alert("fail executed")}
+			</script>
+		-->
+		
+		<script>	
+		
+	/*	function callAutoComplete(idname)
+	{
+		$("#"+idname).autocomplete("stock.php", {
+		width: 160,
+		autoFill: true,
+		mustMatch: true,
+		selectFirst: false
+	});
+	} */
+	
+	function callAutoCompleteVat(idname)
+	{
+	
+	$("#"+idname).autocomplete("vat.php", {
+		width: 160,
+		autoFill: true,
+		mustMatch: true,
+		selectFirst: false
+	});
+	
+	
+	
+	}
+	
+	
+	function checkDublicateName()
+	{	var k=0;
+				for (i=0;i<=400;i=i+5)
+					{
+					if($("#0"+i).length>0)
+					{		$k=0;
+							 for (j=0;j<=400;j=j+5)
+							{
+							if($("#0"+j).length>0 && $("#0"+i).val()==$("#0"+j).val())
+							{
+							 $k++;
+							 
+							}
+							}
+						if($k>1)
+					{
+					alert("Dublicate stock Entry. please remove new and add stock in existing one !");
+					
+					}
+				 	 
+					}
+					}
+	}
+
+	function callAutoAsignValue(idname)
+	{
+			
+			 var name1 = parseInt(idname,10);
+			 
+			var quantity1 = name1+1;
+			var vat1 = quantity1+1
+			 var rate1 =  quantity1+1;
+			 var avail1 = rate1+1;
+			 var total1 = avail1+1;
+			
+			 if(parseInt(idname)>0)
+			 {
+			 quantity1="00"+quantity1;
+			 vat1 = "vat0"+vat1
+			 rate1="000"+rate1;
+			 avail1="0000"+avail1;
+			 total1="00000"+total1;
+			 
+			 }
+			 else
+			 {
+			  quantity1="00";
+			  vat1 = "vat0";
+			  rate1="000";
+			  avail1="0000";
+			  total1="00000";
+			  
+			 }
+			 
+				 $.post('check_sales_details.php', {stock_name: $("#"+idname).val() },
+				function(data){
+								
+								$("#"+rate1).val(data.rate);
+								$("#"+avail1).val(data.availstock);
+								//$("#"+vat1).focus();
+							}, 'json');
+							
+						checkDublicateName();	
+							
+	}
+	
+	
+	function callQKeyUp(Qidname)
+	{		
+				 
+			 var quantity = parseInt(Qidname,10);
+			 //alert(quantity);
+			 
+			 var vat = quantity-1;
+			 
+			 //alert (vat);
+			 var rate =  quantity+1;
+			 
+			 var avail = rate+1;
+			 var total = avail+1;
+			 var rowcount = parseInt((total+1)/5);
+			 if(rowcount==0)
+			 rowcount=1;
+			
+			 if(parseInt(Qidname)>0)
+			 {
+			 quantity="00"+quantity;
+			 vat = "000000"+vat;
+			 rate="000"+rate;
+			 avail="0000"+avail;
+			 total="00000"+total
+			 }
+			 else
+			 {
+			  quantity="00";
+			  vat = "000000";
+			  rate="000";
+			  avail="0000";
+			  total="00000";
+			  
+			  
+			 }
+			 
+			 //alert(vat);
+			 //alert("quantity::"+quantity);
+			 //alert("rate::"+rate);
+			var result1= parseFloat($("#"+quantity).val()) * parseFloat( $("#"+rate).val() );
+			
+			/*var vatper = $("#"+vat).val();
+			
+			if(vatper == 'no')
+			{
+					vatper = 0;
+			}
+			
+			
+			var fvatamt = parseFloat(result1) * parseFloat(vatper) / 100;
+			//alert(fvatamt);
+			//$("#vat_amt").val(fvatamt);
+			var result = parseFloat(result1) + parseFloat(fvatamt); */
+			result1=result1.toFixed(2);
+			$("#"+total).val(result1);
+			if(parseFloat($("#"+quantity).val()) > parseFloat($("#"+avail).val()))
+			$("#"+quantity).val(parseFloat($("#"+avail).val()));
+			
+			updateSubtotal();
+			
+	}
+	function updateSubtotal()
+	{					
+					var temp=0;
+					for (i=6;i<=400;i=i+7)
+					{
+					if($("#00000"+i).length>0)
+					{
+					 temp=parseFloat(temp)+parseFloat($("#00000"+i).val());
+				 	 
+					}
+					}
+				
+			
+			var subtotal=parseFloat(temp);
+			
+			if($("#00000").length>0)
+			{
+			var firstrowvalue=$("#00000").val();
+			
+			subtotal=parseFloat(subtotal)+parseFloat(firstrowvalue);
+			}
+			subtotal=subtotal.toFixed(2);
+			$("#subtotal").val(subtotal); 
+	}
+	
+	function updateTotal()
+	{ 
+			//alert(1);
+			var vatper = $(vat).val();
+			//alert(vatper);
+			if(vatper == 'no')
+			{
+					vatper = 0;
+			}
+			var subtot = parseFloat($("#subtotal").val());
+			var fvatamt = parseFloat(subtot) * parseFloat(vatper) / 100;
+			var ftotal = parseFloat(subtot) + parseFloat(fvatamt);
+			fvat=fvatamt.toFixed(2);
+			$("#vat_amt").val(fvat);
+			ftotal=ftotal.toFixed(2);
+			$("#ftotal").val(ftotal);
+			 
+			 var ftotal1 = parseFloat(ftotal)- parseFloat($("#vatamt").val());
+			ftotal1=ftotal1.toFixed(2);
+			
+			$("#ftotal").val(ftotal1);
+			balanceCalc();
+	}
+	function balanceCalc()
+	{		if(parseFloat($("#payment").val()) > parseFloat($("#ftotal").val()))
+			$("#payment").val(parseFloat($("#ftotal").val()));
+			
+			var result= parseFloat($("#ftotal").val()) - parseFloat( $("#payment").val() );
+			result=result.toFixed(2);
+			$("#balance").val(result);
+			
+	}
+	function callRKeyUp(Ridname)
+	{
+			var rate = parseInt(Ridname,10);
+			var vat = rate-2
+			 var quantity =  rate-1;
+			 var avail = rate+1;
+			 var total = avail+1;
+			 
+			 if(parseInt(Ridname)>0)
+			 {
+			 quantity="00"+quantity;
+			 vat = "000000"+vat;
+			 rate="000"+rate;
+			 avail="0000"+avail;
+			 total="00000"+total
+			 
+			 }
+			 else
+			 {
+			  quantity="00";
+			  vat = "000000";
+			  rate="000";
+			  avail="0000";
+			  total="00000";
+			  
+			 }
+			
+			var result1= parseFloat($("#"+quantity).val()) * parseFloat( $("#"+rate).val() );
+			
+			
+			/*var vatper = $("#"+vat).val();
+			
+			if(vatper == 'no')
+			{
+					vatper = 0;
+			}
+			
+			var fvatamt = parseFloat(result1) * parseFloat(vatper) / 100;
+			//alert(fvatamt);
+			//$("#vat_amt").val(fvatamt);
+			var result = parseFloat(result1) + parseFloat(fvatamt); */
+			result1=result1.toFixed(2);
+			$("#"+total).val(result1);
+			if(parseFloat($("#"+quantity).val()) > parseFloat($("#"+avail).val()))
+			$("#"+quantity).val(parseFloat($("#"+avail).val()));
+			
+			updateSubtotal();
+	
+	}
+		
+		
+		$(document).ready(function() {
+			// SUCCESS AJAX CALL, replace "success: false," by:     success : function() { callSuccessFunction() }, 
+			 $("#billnumber").focus();
+			
+			 
+			
+			 $("#customer2").change(function()
+			{
+				
+				 $.post('check_customer_details.php', {stock_name1: $(this).val() },
+				function(data){
+				
+								$("#address").val(data.address);
+								$("#contact1").val(data.contact1);
+								$("#vat_tin").val(data.vat_tin);
+								
+								//if(data.address!=undefined)
+								//$("#0").focus();
+								
+							}, 'json');
+			});
+			
+			
+		});
+	</script>
+	
+		
+<script>
+	
+	function updateTotal()
+	{ 
+			//alert(1);
+			var vatper = $(vat).val();
+			//alert(vatper);
+			if(vatper == 'no')
+			{
+					vatper = 0;
+			}
+			var subtot = parseFloat($("#subtotal").val());
+			var fvatamt = parseFloat(subtot) * parseFloat(vatper) / 100;
+			var ftotal = parseFloat(subtot) + parseFloat(fvatamt);
+			fvat=fvatamt.toFixed(2);
+			$("#vat_amt").val(fvat);
+			ftotal=ftotal.toFixed(2);
+			$("#ftotal").val(ftotal);
+			 
+			var ftotal1 = parseFloat(ftotal) - parseFloat($("#discount").val());
+			ftotal1=ftotal1.toFixed(2);
+			
+			$("#ftotal").val(ftotal1);
+			balanceCalc();
+	}
+	function balanceCalc()
+	{		if(parseFloat($("#payment").val()) > parseFloat($("#ftotal").val()))
+			$("#payment").val(parseFloat($("#ftotal").val()));
+			
+			var result= parseFloat($("#ftotal").val()) - parseFloat( $("#payment").val() );
+			result=result.toFixed(2);
+			$("#balance").val(result);
+			
+	}
+		
+		
+		$(document).ready(function() {
+			
+			 $("#customer2").change(function()
+			{
+				
+				 $.post('check_customer_details.php', {stock_name1: $(this).val() },
+				function(data){
+				
+								$("#address").val(data.address);
+								$("#contact1").val(data.contact1);
+								$("#vat_tin").val(data.vat_tin);
+								
+								//if(data.address!=undefined)
+								//$("#0").focus();
+								
+							}, 'json');
+			});
+			
+			 });
+	</script>	
+<?php require_once("sidebar.php");  ?>	
+			<div id="content">
+           
+                <div class="inner">
+                    <div class="row">
+                <div class="col-lg-12">
+                    <h1 class="page-header">Edit Purchase</h1>
+                </div>
+            </div>
+			
+			<?php if(isset($error)) { ?>
+                    <p class="alert alert-danger text-center">
+                    <?php echo $error; ?>
+                </p>
+                    <?php } ?>
+					
+					<?php if(isset($msg))  { ?>
+                    <p class="text-center alert alert-success" >
+                    <?php echo $msg;  ?>
+                </p>
+                    <?php } ?>
+					
+                <form name="salesform" method="post" >
+                  
+                 <table width="80%"  border="0" align="center" cellspacing="2" cellpadding="10"  id="dynamictable">
+                    
+                    <tr height="30px">
+                      <td >&nbsp;</td>
+					  <td >&nbsp;</td>
+                      <td><strong>Bill No :</strong>
+                              </td>
+					  <td><input name="bill" type="text" id="bill" class="form-control" value="<?php echo $_GET['id'];?>" style="width:80px;"></td>
+					  <td><strong>Date :</strong></td>
+					  <td> 
+                            <input name="t_date" class="form-control" id="datepicker11" type="text"  value="<?php $selected_date=$edit['date'];
+		  	$selected_date=strtotime( $selected_date );
+			$mysqldate = date( 'm/d/Y', $selected_date );
+			echo $t_date=$mysqldate;?>" />
+                               <!-- <span class="input-group-addon add-on"><i class="icon-calendar"></i></span>-->
+                            
+                       
+					  </td>
+					 
+					 
+                     
+                      <td><strong>Supplier :</strong></td>
+					  <td><?php $select=mysql_query("select * from supplier_details"); ?>
+                      	<select name="supplier" id="customer2" class="chosen-select form-control" style="width:120px;"  >
+                       
+                        <?php while($row3=mysql_fetch_array($select)) { ?>
+                        	<option <?php if(isset($POST1['id'])){if($POST1['id']==$row3['id']){echo "selected";}} ?> value="<?php echo $row3['id'] ?>" readonly ><?php echo $a=$row3['supplier_name']; ?></option>
+                        <?php } ?>
+                        </select></td>
+                      
+					  
+                    </tr>
+					 
+                    
+                    <tr>
+                      <td>&nbsp;</td>
+                      <td>&nbsp;</td>
+                      <td><div align="left"></div></td>
+                      <td>&nbsp;</td>
+                      <td><div align="left"></div></td>
+                      <td>&nbsp;</td>
+                      <td><div align="left"></div></td>
+                      <td>&nbsp;</td>
+                      <td>&nbsp;</td>
+                    </tr>
+                   </table>
+                  <br>
+   <?php   $row= mysql_fetch_array(mysql_query("select * from stock_entries where id='".$_GET['id1']."'  ")); 
+  
+  ?>
+				<input name="id" type="hidden" id="id" class="form-control" value="<?php echo $row['id'];?>" style="width:80px;">
+				<div class="panel-body">
+                            <div class="table-responsive">
+                                 <table width="90%" border="0" align="center" cellspacing="0" cellpadding="0"  id="duplicate" >
+  						<tr>
+                      <td ><strong>Mobile Company :</strong></td>
+                      <td ><?php $select=mysql_query("select * from product_details"); ?>
+                      	<select name="product" id="0" class="chosen-select form-control" style="width:120px;"  >
+						<?php $sel =mysql_fetch_assoc(mysql_query("select * from product_details where id='".$row['product_id']."'"));
+								  if(isset($sel['name'])) {  ?> 
+                        <option <?php if(isset($sel['name'])) {echo "selected";}  ?> value="<?php echo $sel['id'] ?>" readonly><?php echo $a=$sel['name']; ?></option>
+						<?php }?>
+						
+						
+                        <?php while($row1=mysql_fetch_array($select)) { ?>
+                        	<option value="<?php echo $row1['id'] ?>"><?php echo $a=$row1['name']; ?></option>
+                        <?php } ?>
+                        </select>
+						<td ><strong>&nbsp;Category : </strong></td>
+                      <td ><input name="cat" value="Mobile" readonly  class="form-control" style="width:120px; "/></td>
+                       <!--<td><strong> &nbsp;Serial no : </strong></div></td>-->
+                     <td><input name="bar" id="0000000" value="<?php echo (isset($row['bar']))?$row['bar']:'';?>" class="form-control" style="width:120px; " type="hidden"/></td>
+					 
+					  <td><strong> &nbsp;Model No :</strong></td>
+                     <td colspan="2">  
+					 <select name="model" id="0000000" class=" form-control" style="width:120px;"  >
+                      
+                         <?php $select1=mysql_query("select * from company_model"); 
+						  while($row1=mysql_fetch_array($select1)) 
+						{ ?>
+						 <option <?php if($row1['id']==$row['model_no']){ echo "selected" ; } ?> value="<?php echo $row1['id'] ?>"><?php echo  $row1['model']; ?></option>
+                        <?php } ?>
+                        </select>
+						</td>
+                     </tr>
+					 <tr style="height:70px;">
+					 <td ><div align="left"><strong>IMEI No :</strong></div></td>
+                      <td colspan="2"><input name="imei1" type="text" placeholder="IMEI No 1" id="00" class="form-control"  style="width:200px;" value="<?php echo (isset($row['imei_1']))?$row['imei_1']:'';?>" ><br>
+					  <input name="imei2" type="text" id="00" placeholder="IMEI No 2" class="form-control"  style="width:200px;" value="<?php echo (isset($row['imei_2']))?$row['imei_2']:'';?>"></td>
+                      <td align="right"><strong>colour :</strong></td>
+					  <td colspan="2"><input name="color1" type="text" id="color1" class="form-control"  style="width:200px;" value="<?php echo (isset($row['colour']))?$row['colour']:'';?>"> 
+					 </tr>
+					 <tr style="height:70px;"> 
+					 <td><strong>HSN:</strong></td>
+                      <td><input name="battery" type="text" id="000" class="form-control"  style="width:120px;"  value="<?php echo (isset($row['battery_no']))?$row['battery_no']:'';?>"></td>
+					 <td><strong> </strong></td>
+						<td><input name="charge" type="hidden" id="0000" class="form-control" style="width:120px;"  value="<?php echo (isset($row['charger_no']))?$row['charger_no']:'';?>" ></td></tr>
+						<tr>
+					<td  align="center"><strong>Purchase Cost :</strong></td>
+                      <td><input name="total" type="text" id="00000" class="form-control"  style="width:120px;" value="<?php echo (isset($row['total']))?$row['total']:'';?>"> 
+					  <td  align="center"><strong>MRP RATE:</strong></td>
+                      <td><input name="mrp" type="text" id="00000" class="form-control"  style="width:120px;" value="<?php echo (isset($row['mrp']))?$row['mrp']:'';?>"> 
+					  	</tr>
+					 
+					   <tr style="height:100px">
+					    <td>&nbsp;</td>
+					    <td>&nbsp;</td>
+					    <td>&nbsp;</td>
+					    
+					    <td><div align="center">
+                            <input type="submit" name="update" value="Update" class="form-control" style="background-color:#3399FF; color:white">
+                        </div></td>
+						<td>&nbsp;</td>
+					    <td>&nbsp;</td>
+					    <td><input type="submit" name="back" value="Back" class="form-control" style="background-color:#3399FF; color:white">   </td>
+					    <td>&nbsp;</td>
+					    <td>&nbsp;</td>
+					    </tr>
+					  </table>
+					  
+									 
+                                   
+                            </div>
+                           
+                        </div>
+					 
+					 
+                </form></td>
+              </tr>
+            </table>
+			
+		</td>
+        
+    </table></td>
+  </tr>
+</table>
+</div>  
+     </div></div>
+        
+    <?php require_once('footer.php'); ?>
+	<!--<script src="assets/plugins/jquery-2.0.3.min.js"></script>-->
+     <script src="assets/plugins/bootstrap/js/bootstrap.min.js"></script>
+<script src="assets/plugins/datepicker/js/bootstrap-datepicker.js"></script>
+    <!--<script src="assets/plugins/modernizr-2.6.2-respond-1.1.0.min.js"></script>
+    
+    <script src="assets/plugins/dataTables/jquery.dataTables.js"></script>
+    <script src="assets/plugins/dataTables/dataTables.bootstrap.js"></script>
+     <script>
+         $(document).ready(function () {
+             $('#dataTables-example').dataTable();
+         });
+    </script>
+    
+   
+    <script src="assets/plugins/flot/jquery.flot.js"></script>
+    <script src="assets/plugins/flot/jquery.flot.resize.js"></script>
+    <script src="assets/plugins/flot/jquery.flot.time.js"></script>
+     <script  src="assets/plugins/flot/jquery.flot.stack.js"></script>
+    <script src="assets/js/for_index.js"></script>
+     <!-- END PAGE LEVEL SCRIPTS -->
+
+  <script src="js/chosen.jquery.js" type="text/javascript"></script>
+  <script type="text/javascript">
+    var config = {
+      '.chosen-select'           : {},
+      '.chosen-select-deselect'  : {allow_single_deselect:true},
+      '.chosen-select-no-single' : {disable_search_threshold:10},
+      '.chosen-select-no-results': {no_results_text:'Oops, nothing found!'},
+      '.chosen-select-width'     : {width:"95%"}
+    }
+    for (var selector in config) {
+      $(selector).chosen(config[selector]);
+    }
+  </script>
+   <!-- GLOBAL SCRIPTS 
+    <script src="assets/plugins/jquery-2.0.3.min.js"></script>
+     <script src="assets/plugins/bootstrap/js/bootstrap.min.js"></script>
+    <script src="assets/plugins/modernizr-2.6.2-respond-1.1.0.min.js"></script>
+    <!-- END GLOBAL SCRIPTS 
+
+
+      <!-- PAGE LEVEL SCRIPT
+ <script src="assets/js/jquery-ui.min.js"></script>
+ <script src="assets/plugins/uniform/jquery.uniform.min.js"></script>
+<script src="assets/plugins/inputlimiter/jquery.inputlimiter.1.3.1.min.js"></script>
+<script src="assets/plugins/chosen/chosen.jquery.min.js"></script>
+<script src="assets/plugins/colorpicker/js/bootstrap-colorpicker.js"></script>
+<script src="assets/plugins/tagsinput/jquery.tagsinput.min.js"></script>
+<script src="assets/plugins/validVal/js/jquery.validVal.min.js"></script>
+<script src="assets/plugins/daterangepicker/daterangepicker.js"></script>
+<script src="assets/plugins/daterangepicker/moment.min.js"></script>
+<script src="assets/plugins/datepicker/js/bootstrap-datepicker.js"></script>
+<script src="assets/plugins/timepicker/js/bootstrap-timepicker.min.js"></script>
+<script src="assets/plugins/switch/static/js/bootstrap-switch.min.js"></script>
+<script src="assets/plugins/jquery.dualListbox-1.3/jquery.dualListBox-1.3.min.js"></script>
+<script src="assets/plugins/autosize/jquery.autosize.min.js"></script>
+<script src="assets/plugins/jasny/js/bootstrap-inputmask.js"></script>
+       <script src="assets/js/formsInit.js"></script>
+        <script>
+            $(function () { formInit(); });
+        </script>
+        
+     <!--END PAGE LEVEL SCRIPT-->
+     
+</body>
+</html>
