@@ -131,6 +131,16 @@ final class Routes
         $r->post('/masters/categories', SettingController::class, 'storeCategory', 'masters.manage');
         $r->post('/masters/finance', SettingController::class, 'storeFinance', 'masters.manage');
 
+        // Edit and remove reference data. Deletes refuse while anything still
+        // points at the record, so history cannot be silently orphaned.
+        $r->post('/masters/brands/{id}', SettingController::class, 'updateBrand', 'masters.manage');
+        $r->post('/masters/brands/{id}/delete', SettingController::class, 'destroyBrand', 'masters.manage');
+        $r->post('/masters/categories/{id}', SettingController::class, 'updateCategory', 'masters.manage');
+        $r->post('/masters/categories/{id}/delete', SettingController::class, 'destroyCategory', 'masters.manage');
+        $r->post('/masters/finance/{id}', SettingController::class, 'updateFinance', 'masters.manage');
+        $r->post('/masters/finance/{id}/delete', SettingController::class, 'destroyFinance', 'masters.manage');
+        $r->post('/masters/finance/{id}/toggle', SettingController::class, 'toggleFinance', 'masters.manage');
+
         // --------------------------------------------------------- activity
         $r->get('/activity', ActivityController::class, 'index', 'activity.view');
     }

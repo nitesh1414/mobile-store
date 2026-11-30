@@ -63,7 +63,7 @@ technician), CSRF on every form, and an activity log that records who did what.
 | Expenses | `/expenses` | Running costs by category with month breakdown |
 | Reports | `/reports` | Sales, profit, stock, GST, EMI + CSV export |
 | Staff | `/users` | Accounts, roles, enable/disable |
-| Masters | `/masters` | Brands, categories, finance companies |
+| Masters | `/masters` | Brands, categories, finance companies — add, rename, delete, and retire |
 | Settings | `/settings` | Store identity, GSTIN, invoice terms |
 | Activity | `/activity` | Full audit trail |
 

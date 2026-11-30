@@ -87,7 +87,10 @@ final class App
                 'status'  => $status,
                 'message' => $message,
                 'user'    => Auth::user(),
-                'title'   => $status . ' · MobiStock',
+                // The layout appends "· MobiStock" itself, so the title here
+                // is just the status. Spelling out the app name too rendered
+                // as "403 · MobiStock · MobiStock".
+                'title'   => (string) $status,
             ], $status === 404 ? 'minimal' : 'app');
         } catch (\Throwable) {
             $body = '<!doctype html><meta charset="utf-8"><title>' . $status . '</title>'
