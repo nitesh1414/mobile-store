@@ -143,7 +143,7 @@ $reports = [
         <div class="card-body">
             <div class="stack">
                 <?php foreach ($reports as [$href, $name, $desc]): ?>
-                    <a class="flex-between" href="<?= e($href) ?>"
+                    <a class="flex-between" href="<?= e(base_url() . $href) ?>"
                        style="text-decoration:none;color:inherit;padding:.65rem 0;border-bottom:1px solid var(--ink-200)">
                         <div>
                             <div class="strong"><?= e($name) ?></div>

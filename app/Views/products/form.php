@@ -18,7 +18,7 @@ $text = static fn (string $key, mixed $fallback = ''): string => (string) old($k
     </div>
 </div>
 
-<form class="card" method="post" action="<?= e($action) ?>">
+<form class="card" method="post" action="<?= e(base_url() . $action) ?>">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">

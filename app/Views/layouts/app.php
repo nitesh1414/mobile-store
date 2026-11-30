@@ -79,7 +79,7 @@ $pageTitle = $title ?? $storeName;
                     <div class="nav-label"><?= e($label) ?></div>
                     <?php foreach ($visible as [$href, $text, $cap, $icon]): ?>
                         <a class="nav-link <?= active_if($currentPath === $href || ($href !== '/dashboard' && str_starts_with($currentPath, $href))) ?>"
-                           href="<?= e($href) ?>">
+                           href="<?= e(base_url() . $href) ?>">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="<?= e($icon) ?>"></path>
@@ -101,7 +101,7 @@ $pageTitle = $title ?? $storeName;
                 <form method="post" action="<?= base_url() ?>/logout" style="margin-left:auto">
                     <?= csrf_field() ?>
                     <button class="btn btn-ghost btn-sm" type="submit" title="Sign out" aria-label="Sign out"
-                            style="color:#8b96ab">
+                            style="color:var(--ink-500)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"></path>

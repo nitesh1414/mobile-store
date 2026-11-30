@@ -13,7 +13,7 @@ $query = $query ?? [];
 $link = static function (int $p) use ($basePath, $query): string {
     $q = $query;
     $q['page'] = $p;
-    return $basePath . '?' . http_build_query(array_filter(
+    return base_url() . $basePath . '?' . http_build_query(array_filter(
         $q,
         static fn ($v) => $v !== null && $v !== ''
     ));

@@ -12,6 +12,6 @@
     <h4><?= e($heading ?? 'Nothing here yet') ?></h4>
     <p><?= e($message ?? '') ?></p>
     <?php if (!empty($action) && !empty($actionHref)): ?>
-        <div class="mt-2"><a class="btn btn-sm" href="<?= e($actionHref) ?>"><?= e($action) ?></a></div>
+        <div class="mt-2"><a class="btn btn-sm" href="<?= e(base_url() . $actionHref) ?>"><?= e($action) ?></a></div>
     <?php endif; ?>
 </div>
