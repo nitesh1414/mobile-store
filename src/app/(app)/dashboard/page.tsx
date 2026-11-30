@@ -18,6 +18,7 @@ import { requireUser } from "@/lib/auth";
 import { loadDashboard } from "@/lib/data/dashboard";
 import { SalesAreaChart } from "@/components/charts/area-chart";
 import { PaymentDonut } from "@/components/charts/donut-chart";
+import { MonthlyBarChart } from "@/components/charts/monthly-bar-chart";
 import {
   Card,
   CardHeader,
@@ -234,6 +235,35 @@ export default async function DashboardPage() {
           </Card>
 
           <Card>
+            <CardHeader
+              title="Today at the counter"
+              subtitle={`${d.todayCount} invoice${d.todayCount === 1 ? "" : "s"} · ${money(d.todaySales)}`}
+            />
+            <div className="p-4">
+              {d.todayBreakdown.length === 0 ? (
+                <p className="py-3 text-center text-[12.5px] text-ink-500">
+                  No sales billed yet today.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {d.todayBreakdown.map((t) => (
+                    <li key={t.method} className="flex items-center justify-between text-[12.5px]">
+                      <span className="text-ink-600">{titleCase(t.method)}</span>
+                      <span className="font-semibold tabular-nums text-ink-900">
+                        {money(t.total)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-3 flex items-center justify-between border-t border-dashed border-ink-200 pt-2.5 text-[12.5px]">
+                <span className="font-medium text-ink-600">Unsettled invoices</span>
+                <span className="font-bold text-red-600">{money(d.dueToday)}</span>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
             <CardHeader title="Money owed" />
             <div className="grid grid-cols-2 gap-px bg-ink-100">
               <Link href="/reports/supplier-ledger" className="bg-white p-4 hover:bg-ink-50">
@@ -260,7 +290,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Bottom row */}
-      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
         <Card>
           <CardHeader title="Top products · 30 days" subtitle="By revenue contribution" />
           <ul className="divide-y divide-ink-100">
@@ -282,6 +312,17 @@ export default async function DashboardPage() {
               </li>
             ))}
           </ul>
+        </Card>
+
+        <Card>
+          <CardHeader title="Monthly performance" subtitle="Revenue vs gross profit" />
+          <div className="px-1 pb-3">
+            {d.monthlyTrend.length > 0 ? (
+              <MonthlyBarChart data={d.monthlyTrend} />
+            ) : (
+              <EmptyState title="Not enough history" icon={<TrendingUp />} />
+            )}
+          </div>
         </Card>
 
         <Card>

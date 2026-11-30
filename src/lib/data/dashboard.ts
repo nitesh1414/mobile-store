@@ -139,6 +139,31 @@ export async function loadDashboard() {
       GROUP BY p.type`
   );
 
+  const monthlyTrend = await db.query<{ month: string; revenue: string; orders: string; profit: string }>(
+    `SELECT to_char(date_trunc('month', s.sale_date),'YYYY-MM') AS month,
+            SUM(s.total)::text AS revenue,
+            COUNT(*)::text AS orders,
+            COALESCE(SUM(si.profit),0)::text AS profit
+       FROM sales s
+       LEFT JOIN (SELECT sale_id, SUM(line_total - cost_price*quantity) AS profit FROM sale_items GROUP BY sale_id) si
+         ON si.sale_id = s.id
+      WHERE s.status='COMPLETED' AND s.sale_date >= date_trunc('month', CURRENT_DATE) - interval '5 months'
+      GROUP BY 1 ORDER BY 1`
+  );
+
+  const todayBreakdown = await db.query<{
+    method: string;
+    total: string;
+  }>(
+    `SELECT payment_method AS method, COALESCE(SUM(total),0)::text AS total
+       FROM sales WHERE status='COMPLETED' AND sale_date = CURRENT_DATE
+      GROUP BY payment_method ORDER BY SUM(total) DESC`
+  );
+
+  const dueToday = await scalar(
+    `SELECT COALESCE(SUM(balance),0) AS v FROM sales WHERE status='COMPLETED' AND balance > 0`
+  );
+
   const deltaPct =
     yesterdaySales > 0 ? ((todaySales - yesterdaySales) / yesterdaySales) * 100 : todaySales > 0 ? 100 : 0;
 
@@ -166,6 +191,14 @@ export async function loadDashboard() {
     activity: activity.rows,
     paymentMix: paymentMix.rows.map((r) => ({ method: r.method, total: num(r.total) })),
     categorySplit: categorySplit.rows.map((r) => ({ type: r.type, total: num(r.total) })),
+    monthlyTrend: monthlyTrend.rows.map((r) => ({
+      month: r.month,
+      revenue: num(r.revenue),
+      orders: num(r.orders),
+      profit: num(r.profit),
+    })),
+    todayBreakdown: todayBreakdown.rows.map((r) => ({ method: r.method, total: num(r.total) })),
+    dueToday,
     deltaPct,
   };
 }
