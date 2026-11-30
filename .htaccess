@@ -1,0 +1,41 @@
+# MobiStock — front controller for hosts where the document root is the
+# project folder itself (e.g. http://localhost/LIVEpro/mobile-app/).
+#
+# The document root SHOULD be public/ — that keeps app code and the .env file
+# outside the web root. But on plenty of shared hosts you only get to upload a
+# folder, so this file maps every request into public/ instead.
+#
+# Preferred: set the vhost DocumentRoot to /path/to/mobile-store/public and
+# delete nothing. Fallback: this file.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Someone typed .../public/... into the address bar. public/ is an
+    # implementation detail, not part of the address, so send them to the clean
+    # URL rather than serving the same page from two places.
+    RewriteRule ^(.*)/public(/(.*))?$ /$1/$3 [R=301,L]
+
+    # Same thing when the project sits at the domain root and the URL is
+    # /public/...: strip the segment instead of prefixing it again.
+    RewriteRule ^public(/(.*))?$ /$1 [R=301,L]
+
+    # Everything else into public/, which owns the real front controller.
+    RewriteCond %{REQUEST_URI} !^/.*/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# While the document root is the project folder, never serve source or secrets.
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+<IfModule mod_authz_core.c>
+    <IfModule mod_rewrite.c>
+        RewriteRule ^(app|config|database|storage|tools|legacy)/ - [F,L]
+    </IfModule>
+</IfModule>
+
+# Dotfiles.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

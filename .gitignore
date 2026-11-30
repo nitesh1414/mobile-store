@@ -1,0 +1,25 @@
+# --- PHP application -------------------------------------------------------
+/vendor/
+/public/uploads/
+/storage/logs/*.log
+/storage/cache/*
+!storage/cache/.gitkeep
+/storage/sessions/*
+!storage/sessions/.gitkeep
+/.env
+
+# --- local development runtime (see tools/php-runtime/README.md) -----------
+/data/*.sqlite3
+/data/*.sqlite3-*
+/tools/php-runtime/node_modules/
+/tools/php-runtime/__pycache__/
+/tools/php-runtime/.venv/
+
+# --- retired Next.js toolchain -------------------------------------------
+/node_modules/
+/.next/
+/out/
+/build/
+/.data/
+*.tsbuildinfo
+next-env.d.ts

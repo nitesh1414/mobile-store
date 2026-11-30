@@ -1,0 +1,28 @@
+# MobiStock — front controller routing.
+#
+# Only correct if the document root points HERE (the recommended setup).
+# If you cannot change the document root, use the .htaccess in the project
+# root instead and leave this one alone.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve existing files (CSS/JS/images) directly.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Everything else goes to the front controller.
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Never serve dotfiles.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
