@@ -8,13 +8,13 @@
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/purchases">Purchases</a> / Receive</div>
+        <div class="crumb"><a href="<?= base_url() ?>/purchases">Purchases</a> / Receive</div>
         <h2>Receive stock</h2>
         <p>Enter the supplier bill. Each handset line needs one IMEI per unit.</p>
     </div>
 </div>
 
-<form class="card" method="post" action="/purchases" id="purchase-form">
+<form class="card" method="post" action="<?= base_url() ?>/purchases" id="purchase-form">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">
@@ -101,7 +101,7 @@
         <?= errors_for('items') ?>
     </div>
     <div class="card-foot">
-        <a class="btn btn-ghost" href="/purchases">Cancel</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/purchases">Cancel</a>
         <div class="spacer"></div>
         <button class="btn btn-primary" type="submit">Receive stock</button>
     </div>

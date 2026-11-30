@@ -15,7 +15,7 @@ $marginPct = (float) $product['sale_price'] > 0 ? ($margin / (float) $product['s
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/products">Products</a> / <?= e($product['sku']) ?></div>
+        <div class="crumb"><a href="<?= base_url() ?>/products">Products</a> / <?= e($product['sku']) ?></div>
         <h2><?= e($product['name']) ?></h2>
         <p>
             <?= e($product['brand_name'] ?? 'No brand') ?> ·
@@ -28,8 +28,8 @@ $marginPct = (float) $product['sale_price'] > 0 ? ($margin / (float) $product['s
     </div>
     <div class="spacer"></div>
     <?php if (can('products.manage')): ?>
-        <a class="btn" href="/products/<?= (int) $product['id'] ?>/edit">Edit</a>
-        <form method="post" action="/products/<?= (int) $product['id'] ?>/archive"
+        <a class="btn" href="<?= base_url() ?>/products/<?= (int) $product['id'] ?>/edit">Edit</a>
+        <form method="post" action="<?= base_url() ?>/products/<?= (int) $product['id'] ?>/archive"
               data-confirm="<?= (int) $product['is_active'] === 1 ? 'Archive this product? Its sales history is kept.' : 'Restore this product to the catalogue?' ?>">
             <?= csrf_field() ?>
             <button class="btn btn-ghost" type="submit">
@@ -38,7 +38,7 @@ $marginPct = (float) $product['sale_price'] > 0 ? ($margin / (float) $product['s
         </form>
     <?php endif; ?>
     <?php if (can('stock.adjust')): ?>
-        <a class="btn btn-ghost" href="/stock/adjust?product=<?= (int) $product['id'] ?>">Adjust stock</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/stock/adjust?product=<?= (int) $product['id'] ?>">Adjust stock</a>
     <?php endif; ?>
 </div>
 
@@ -81,7 +81,7 @@ $marginPct = (float) $product['sale_price'] > 0 ? ($margin / (float) $product['s
         <div class="card-head">
             <h3><?= $product['tracking'] === 'imei' ? 'Handsets on hand' : 'Recent movements' ?></h3>
             <div class="spacer"></div>
-            <a class="btn btn-sm btn-ghost" href="/stock/movements?product=<?= (int) $product['id'] ?>">Full ledger</a>
+            <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/stock/movements?product=<?= (int) $product['id'] ?>">Full ledger</a>
         </div>
         <?php if ($product['tracking'] === 'imei'): ?>
             <?php if ($inStock === []): ?>
@@ -143,7 +143,7 @@ $marginPct = (float) $product['sale_price'] > 0 ? ($margin / (float) $product['s
                     <tbody>
                     <?php foreach ($sales as $sale): ?>
                         <tr>
-                            <td><a class="mono" href="/sales/<?= (int) $sale['sale_id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
+                            <td><a class="mono" href="<?= base_url() ?>/sales/<?= (int) $sale['sale_id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
                             <td><?= e($sale['customer_name'] ?? 'Walk-in') ?></td>
                             <td class="num"><?= (int) $sale['qty'] ?></td>
                             <td class="num"><?= money($sale['unit_price']) ?></td>

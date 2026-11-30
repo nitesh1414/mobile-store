@@ -16,7 +16,7 @@ $roleBadge = ['admin' => 'badge-brand', 'manager' => 'badge-info', 'cashier' => 
     </div>
     <div class="spacer"></div>
     <?php if (can('users.manage')): ?>
-        <a class="btn btn-primary" href="/users/create">Add staff</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/users/create">Add staff</a>
     <?php endif; ?>
 </div>
 
@@ -59,9 +59,9 @@ $roleBadge = ['admin' => 'badge-brand', 'manager' => 'badge-info', 'cashier' => 
                         </td>
                         <?php if (can('users.manage')): ?>
                             <td class="right nowrap">
-                                <a class="btn btn-sm btn-ghost" href="/users/<?= (int) $staff['id'] ?>/edit">Edit</a>
+                                <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/users/<?= (int) $staff['id'] ?>/edit">Edit</a>
                                 <?php if ((int) $staff['id'] !== (int) $user['id']): ?>
-                                    <form method="post" action="/users/<?= (int) $staff['id'] ?>/toggle" style="display:inline"
+                                    <form method="post" action="<?= base_url() ?>/users/<?= (int) $staff['id'] ?>/toggle" style="display:inline"
                                           data-confirm="<?= (int) $staff['is_active'] === 1 ? 'Disable this account? They will be signed out on their next request.' : 'Enable this account?' ?>">
                                         <?= csrf_field() ?>
                                         <button class="btn btn-sm btn-ghost" type="submit">
@@ -95,7 +95,7 @@ $roleBadge = ['admin' => 'badge-brand', 'manager' => 'badge-info', 'cashier' => 
 
 <div class="card">
     <div class="card-head"><h3>Recent staff activity</h3><div class="spacer"></div>
-        <?php if (can('activity.view')): ?><a class="btn btn-sm btn-ghost" href="/activity">Full log</a><?php endif; ?>
+        <?php if (can('activity.view')): ?><a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/activity">Full log</a><?php endif; ?>
     </div>
     <div class="timeline">
         <?php foreach ($activity as $row): ?>

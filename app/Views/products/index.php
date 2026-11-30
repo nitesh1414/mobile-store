@@ -21,12 +21,12 @@ $query = array_filter($filters, static fn ($v) => $v !== '' && $v !== 0 && $v !=
     </div>
     <div class="spacer"></div>
     <?php if (can('products.manage')): ?>
-        <a class="btn btn-primary" href="/products/create">New product</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/products/create">New product</a>
     <?php endif; ?>
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/products">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/products">
         <div class="search" style="flex:1;min-width:190px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -74,7 +74,7 @@ $query = array_filter($filters, static fn ($v) => $v !== '' && $v !== 0 && $v !=
             <span>Include archived</span>
         </label>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/products">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/products">Reset</a>
     </form>
 
     <?php if ($products === []): ?>
@@ -109,7 +109,7 @@ $query = array_filter($filters, static fn ($v) => $v !== '' && $v !== 0 && $v !=
                     ?>
                     <tr>
                         <td>
-                            <a class="strong" href="/products/<?= (int) $product['id'] ?>"><?= e($product['name']) ?></a>
+                            <a class="strong" href="<?= base_url() ?>/products/<?= (int) $product['id'] ?>"><?= e($product['name']) ?></a>
                             <div class="meta mono"><?= e($product['sku']) ?><?= (int) $product['is_active'] === 0 ? ' · archived' : '' ?></div>
                         </td>
                         <td><?= e($product['brand_name'] ?? '—') ?></td>
@@ -129,7 +129,7 @@ $query = array_filter($filters, static fn ($v) => $v !== '' && $v !== 0 && $v !=
                         <td class="num"><?= money($product['stock_value']) ?></td>
                         <td class="right">
                             <?php if (can('products.manage')): ?>
-                                <a class="btn btn-sm btn-ghost" href="/products/<?= (int) $product['id'] ?>/edit">Edit</a>
+                                <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/products/<?= (int) $product['id'] ?>/edit">Edit</a>
                             <?php endif; ?>
                         </td>
                     </tr>

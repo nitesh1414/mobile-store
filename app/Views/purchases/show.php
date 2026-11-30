@@ -12,14 +12,14 @@ $owing = (float) $purchase['total'] - (float) $purchase['paid_amount'];
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/purchases">Purchases</a> / <?= e($purchase['bill_no']) ?></div>
+        <div class="crumb"><a href="<?= base_url() ?>/purchases">Purchases</a> / <?= e($purchase['bill_no']) ?></div>
         <h2><?= e($purchase['bill_no']) ?> <span class="badge <?= $badge ?>"><?= e($label) ?></span></h2>
         <p><?= e($purchase['supplier_name']) ?> · <?= short_date($purchase['bill_date']) ?>
            <?php if (!empty($purchase['created_by_name'])): ?> · received by <?= e($purchase['created_by_name']) ?><?php endif; ?></p>
     </div>
     <div class="spacer"></div>
     <?php if (can('purchases.cancel') && $purchase['status'] !== 'cancelled'): ?>
-        <form method="post" action="/purchases/<?= (int) $purchase['id'] ?>/cancel"
+        <form method="post" action="<?= base_url() ?>/purchases/<?= (int) $purchase['id'] ?>/cancel"
               data-confirm="Cancel this purchase? Stock received on it is reversed.">
             <?= csrf_field() ?>
             <button class="btn btn-danger" type="submit">Cancel purchase</button>
@@ -39,7 +39,7 @@ $owing = (float) $purchase['total'] - (float) $purchase['paid_amount'];
                     <?php foreach ($items as $item): ?>
                         <tr>
                             <td>
-                                <a href="/products/<?= (int) $item['product_id'] ?>"><?= e($item['product_name']) ?></a>
+                                <a href="<?= base_url() ?>/products/<?= (int) $item['product_id'] ?>"><?= e($item['product_name']) ?></a>
                                 <div class="meta mono"><?= e($item['sku']) ?></div>
                             </td>
                             <td class="num"><?= (int) $item['qty'] ?></td>
@@ -107,7 +107,7 @@ $owing = (float) $purchase['total'] - (float) $purchase['paid_amount'];
                 </div>
             </div>
             <?php if (can('suppliers.view')): ?>
-                <div class="card-foot"><a class="btn btn-sm btn-ghost" href="/suppliers/<?= (int) $purchase['supplier_id'] ?>">Open supplier</a></div>
+                <div class="card-foot"><a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/suppliers/<?= (int) $purchase['supplier_id'] ?>">Open supplier</a></div>
             <?php endif; ?>
         </div>
 

@@ -132,7 +132,10 @@
     async function search(term) {
       results.innerHTML = '<div class="cart-empty">Searching…</div>';
       try {
-        const res = await fetch('/pos?ajax=1&q=' + encodeURIComponent(term), {
+        // The base path is injected by the layout so the app works from a
+        // sub-directory as well as a domain root.
+        const base = window.MOBISTOCK_BASE || '';
+        const res = await fetch(base + '/pos?ajax=1&q=' + encodeURIComponent(term), {
           headers: { Accept: 'application/json' },
         });
         const data = await res.json();

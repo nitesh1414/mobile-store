@@ -16,7 +16,7 @@ foreach ($emi as $plan) {
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/customers">Customers</a> / <?= e($customer['name']) ?></div>
+        <div class="crumb"><a href="<?= base_url() ?>/customers">Customers</a> / <?= e($customer['name']) ?></div>
         <h2><?= e($customer['name']) ?></h2>
         <p>
             <?= e($customer['phone']) ?>
@@ -27,13 +27,13 @@ foreach ($emi as $plan) {
     </div>
     <div class="spacer"></div>
     <?php if (can('payments.record')): ?>
-        <a class="btn" href="/payments?customer=<?= (int) $customer['id'] ?>">Record payment</a>
+        <a class="btn" href="<?= base_url() ?>/payments?customer=<?= (int) $customer['id'] ?>">Record payment</a>
     <?php endif; ?>
     <?php if (can('customers.manage')): ?>
-        <a class="btn btn-ghost" href="/customers/<?= (int) $customer['id'] ?>/edit">Edit</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/customers/<?= (int) $customer['id'] ?>/edit">Edit</a>
     <?php endif; ?>
     <?php if (can('pos.view')): ?>
-        <a class="btn btn-primary" href="/pos?customer=<?= (int) $customer['id'] ?>">New sale</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/pos?customer=<?= (int) $customer['id'] ?>">New sale</a>
     <?php endif; ?>
 </div>
 
@@ -73,7 +73,7 @@ foreach ($emi as $plan) {
                 <tbody>
                 <?php foreach ($emi as $plan): ?>
                     <tr>
-                        <td><a class="mono" href="/sales/<?= (int) $plan['id'] ?>"><?= e($plan['invoice_no']) ?></a></td>
+                        <td><a class="mono" href="<?= base_url() ?>/sales/<?= (int) $plan['id'] ?>"><?= e($plan['invoice_no']) ?></a></td>
                         <td><?= e($plan['finance_name'] ?? '—') ?></td>
                         <td class="num"><?= (int) $plan['emi_months'] ?> mo</td>
                         <td class="num"><?= money($plan['emi_down_payment']) ?></td>
@@ -101,7 +101,7 @@ foreach ($emi as $plan) {
                     <?php foreach ($sales as $sale): ?>
                         <?php [$b, $l] = status_badge((string) $sale['status']); ?>
                         <tr>
-                            <td><a class="mono strong" href="/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
+                            <td><a class="mono strong" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
                             <td class="nowrap"><?= short_date($sale['sale_date']) ?></td>
                             <td class="num"><?= money($sale['total']) ?></td>
                             <td class="num"><?= money($sale['paid_amount']) ?></td>
@@ -128,7 +128,7 @@ foreach ($emi as $plan) {
                             <td class="nowrap"><?= date_time($payment['paid_at']) ?></td>
                             <td>
                                 <?php if (!empty($payment['invoice_no'])): ?>
-                                    <a class="mono" href="/sales/<?= (int) $payment['sale_id'] ?>"><?= e($payment['invoice_no']) ?></a>
+                                    <a class="mono" href="<?= base_url() ?>/sales/<?= (int) $payment['sale_id'] ?>"><?= e($payment['invoice_no']) ?></a>
                                 <?php else: ?>
                                     <span class="muted">On account</span>
                                 <?php endif; ?>
@@ -156,7 +156,7 @@ foreach ($emi as $plan) {
                     <tr>
                         <td class="mono strong"><?= e($unit['imei1']) ?></td>
                         <td><?= e($unit['product_name']) ?></td>
-                        <td><a class="mono" href="/sales/<?= (int) $unit['sale_id'] ?>"><?= e($unit['invoice_no']) ?></a></td>
+                        <td><a class="mono" href="<?= base_url() ?>/sales/<?= (int) $unit['sale_id'] ?>"><?= e($unit['invoice_no']) ?></a></td>
                         <td><span class="badge <?= $ub ?>"><?= e($ul) ?></span></td>
                         <td class="nowrap"><?= $unit['sold_at'] ? short_date($unit['sold_at']) : '—' ?></td>
                     </tr>

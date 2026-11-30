@@ -1,25 +1,32 @@
-# MobiStock — Apache front-controller routing.
-# Point the document root at public/ so source and data stay outside the web root.
+# MobiStock — front controller for hosts where the document root is the
+# project folder itself (e.g. http://localhost/LIVEpro/mobile-app/).
+#
+# The document root SHOULD be public/ — that keeps app code and the .env file
+# outside the web root. But on plenty of shared hosts you only get to upload a
+# folder, so this file maps every request into public/ instead.
+#
+# Preferred: set the vhost DocumentRoot to /path/to/mobile-store/public and
+# delete nothing. Fallback: this file.
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Serve existing files (CSS/JS/images) directly.
-    RewriteCond %{REQUEST_FILENAME} -f [OR]
-    RewriteCond %{REQUEST_FILENAME} -d
-    RewriteRule ^ - [L]
-
-    # Everything else goes to the front controller.
-    RewriteRule ^ index.php [L]
+    # Everything into public/, which owns the real front controller.
+    RewriteCond %{REQUEST_URI} !^/.*/public/
+    RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
 
-<IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
-    Header set Referrer-Policy "strict-origin-when-cross-origin"
+# While the document root is the project folder, never serve source or secrets.
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+<IfModule mod_authz_core.c>
+    <IfModule mod_rewrite.c>
+        RewriteRule ^(app|config|database|storage|tools|legacy)/ - [F,L]
+    </IfModule>
 </IfModule>
 
-# Never serve dotfiles.
+# Dotfiles.
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>

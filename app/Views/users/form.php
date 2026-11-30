@@ -11,7 +11,7 @@ $roleLabels = ['admin' => 'Administrator', 'manager' => 'Manager', 'cashier' => 
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/users">Staff</a> / <?= $editing ? 'Edit' : 'New' ?></div>
+        <div class="crumb"><a href="<?= base_url() ?>/users">Staff</a> / <?= $editing ? 'Edit' : 'New' ?></div>
         <h2><?= $editing ? e($staff['name']) : 'New staff account' ?></h2>
         <p><?= $editing ? 'Leave the password blank to keep the current one.' : 'They sign in with this email and password.' ?></p>
     </div>
@@ -67,7 +67,7 @@ $roleLabels = ['admin' => 'Administrator', 'manager' => 'Manager', 'cashier' => 
         </div>
     </div>
     <div class="card-foot">
-        <a class="btn btn-ghost" href="/users">Cancel</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/users">Cancel</a>
         <div class="spacer"></div>
         <button class="btn btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Create account' ?></button>
     </div>

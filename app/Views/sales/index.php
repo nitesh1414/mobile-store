@@ -19,12 +19,12 @@
     </div>
     <div class="spacer"></div>
     <?php if (can('sales.create')): ?>
-        <a class="btn btn-primary" href="/pos">New sale</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/pos">New sale</a>
     <?php endif; ?>
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/sales">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/sales">
         <div class="search" style="flex:1;min-width:200px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -55,7 +55,7 @@
             <input class="input" type="date" name="to" value="<?= e($filters['to']) ?>" aria-label="To date">
         </div>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/sales">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/sales">Reset</a>
     </form>
 
     <div class="table-wrap">
@@ -76,7 +76,7 @@
             <?php foreach ($sales as $sale): ?>
                 <?php [$badgeClass, $badgeLabel] = status_badge((string) $sale['status']); ?>
                 <tr>
-                    <td><a class="mono strong" href="/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
+                    <td><a class="mono strong" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
                     <td>
                         <?= e($sale['customer_name'] ?? 'Walk-in') ?>
                         <?php if (!empty($sale['customer_phone'])): ?>
@@ -96,7 +96,7 @@
                     </td>
                     <td><span class="badge <?= e($badgeClass) ?>"><?= e($badgeLabel) ?></span></td>
                     <td class="actions">
-                        <a class="btn btn-sm btn-ghost" href="/sales/<?= (int) $sale['id'] ?>">Open</a>
+                        <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>">Open</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

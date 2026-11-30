@@ -23,7 +23,7 @@ $roles = ['admin' => 'Administrator', 'manager' => 'Manager', 'cashier' => 'Cash
 
 <div class="split">
     <div class="card">
-        <form class="toolbar" method="get" action="/activity">
+        <form class="toolbar" method="get" action="<?= base_url() ?>/activity">
             <div class="search" style="flex:1;min-width:200px">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                     <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -41,7 +41,7 @@ $roles = ['admin' => 'Administrator', 'manager' => 'Manager', 'cashier' => 'Cash
                 </select>
             </div>
             <button class="btn" type="submit">Filter</button>
-            <a class="btn btn-ghost" href="/activity">Reset</a>
+            <a class="btn btn-ghost" href="<?= base_url() ?>/activity">Reset</a>
         </form>
 
         <?php if ($rows === []): ?>

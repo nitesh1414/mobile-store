@@ -13,10 +13,10 @@
         <p>Choose how many units of each line are coming back. Stock is restored automatically.</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/sales/<?= (int) $sale['id'] ?>">Cancel</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>">Cancel</a>
 </div>
 
-<form method="post" action="/sales/<?= (int) $sale['id'] ?>/return" class="card">
+<form method="post" action="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>/return" class="card">
     <?= csrf_field() ?>
     <div class="table-wrap">
         <table class="data">

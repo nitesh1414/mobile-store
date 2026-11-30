@@ -17,17 +17,17 @@ $currentRange = $_GET['range'] ?? 'month';
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/reports">Reports</a> / GST</div>
+        <div class="crumb"><a href="<?= base_url() ?>/reports">Reports</a> / GST</div>
         <h2>GST summary</h2>
         <p><?= e($label) ?> · period <?= e($period) ?> · figures are the GST component inside tax-inclusive prices</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/reports/export/gst?range=<?= e($currentRange) ?>">Download CSV</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/reports/export/gst?range=<?= e($currentRange) ?>">Download CSV</a>
 </div>
 
 <div class="tabs">
     <?php foreach (['month' => 'This month', 'quarter' => 'This quarter', 'year' => 'This year'] as $key => $name): ?>
-        <a class="tab <?= $currentRange === $key ? 'is-active' : '' ?>" href="/reports/gst?range=<?= e($key) ?>"><?= e($name) ?></a>
+        <a class="tab <?= $currentRange === $key ? 'is-active' : '' ?>" href="<?= base_url() ?>/reports/gst?range=<?= e($key) ?>"><?= e($name) ?></a>
     <?php endforeach; ?>
 </div>
 

@@ -11,7 +11,7 @@
 ?>
 <div class="auth-shell">
     <div class="auth-panel">
-        <form class="auth-form" method="post" action="/login" autocomplete="on">
+        <form class="auth-form" method="post" action="<?= base_url() ?>/login" autocomplete="on">
             <?= csrf_field() ?>
             <div class="brand" style="padding:0 0 26px;color:var(--ink-900)">
                 <span class="brand-mark">M</span>

@@ -38,6 +38,13 @@ final class Response
      */
     public static function redirect(string $to, int $status = 302): self
     {
+        // Callers pass application paths ("/sales/12"). Prefix them with the
+        // install directory so a redirect still lands correctly when the app
+        // is served from a sub-directory. Full URLs are left untouched.
+        if (str_starts_with($to, '/') && !str_starts_with($to, '//')) {
+            $to = Request::basePath() . $to;
+        }
+
         return new self('', $status, [
             'Location'     => $to,
             'Content-Type' => 'text/html; charset=utf-8',

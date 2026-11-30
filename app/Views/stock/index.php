@@ -14,9 +14,9 @@
     </div>
     <div class="spacer"></div>
     <?php if (can('stock.adjust')): ?>
-        <a class="btn" href="/stock/adjust">Adjust stock</a>
+        <a class="btn" href="<?= base_url() ?>/stock/adjust">Adjust stock</a>
     <?php endif; ?>
-    <a class="btn btn-ghost" href="/stock/units">IMEI register</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/stock/units">IMEI register</a>
 </div>
 
 <div class="metrics">
@@ -70,7 +70,7 @@
                     <?php $stock = (int) $row['stock']; $low = (int) $row['is_low'] === 1; ?>
                     <tr>
                         <td>
-                            <a class="strong" href="/products/<?= (int) $row['id'] ?>"><?= e($row['name']) ?></a>
+                            <a class="strong" href="<?= base_url() ?>/products/<?= (int) $row['id'] ?>"><?= e($row['name']) ?></a>
                             <div class="meta mono"><?= e($row['sku']) ?></div>
                         </td>
                         <td><?= e($row['brand_name'] ?? '—') ?></td>
@@ -85,7 +85,7 @@
                         <td class="num"><?= money($stock * (float) $row['cost_price']) ?></td>
                         <td class="right">
                             <?php if (can('stock.adjust')): ?>
-                                <a class="btn btn-sm btn-ghost" href="/stock/adjust?product=<?= (int) $row['id'] ?>">Adjust</a>
+                                <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/stock/adjust?product=<?= (int) $row['id'] ?>">Adjust</a>
                             <?php endif; ?>
                         </td>
                     </tr>

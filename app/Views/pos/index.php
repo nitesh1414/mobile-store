@@ -37,7 +37,7 @@ use MobiStock\Core\Config;
     </div>
 
     <!-- -------------------------------------------------------------- cart -->
-    <form class="card cart" method="post" action="/pos/checkout" data-checkout-form>
+    <form class="card cart" method="post" action="<?= base_url() ?>/pos/checkout" data-checkout-form>
         <?= csrf_field() ?>
         <input type="hidden" name="items_json" value="[]" data-cart-json>
 

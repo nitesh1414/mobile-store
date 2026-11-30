@@ -41,7 +41,7 @@ $delta = static function (?float $value): string {
     </div>
     <div class="spacer"></div>
     <?php if (can('reports.view')): ?>
-        <a class="btn" href="/reports">View reports</a>
+        <a class="btn" href="<?= base_url() ?>/reports">View reports</a>
     <?php endif; ?>
 </div>
 
@@ -153,7 +153,7 @@ $delta = static function (?float $value): string {
         <div class="card-head">
             <h3>Low stock</h3>
             <span class="spacer"></span>
-            <a class="btn btn-sm btn-ghost" href="/stock">All stock</a>
+            <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/stock">All stock</a>
         </div>
         <div class="card-body flush">
             <?php if ($lowStock === []): ?>
@@ -191,7 +191,7 @@ $delta = static function (?float $value): string {
         <div class="card-head">
             <h3>Latest invoices</h3>
             <span class="spacer"></span>
-            <a class="btn btn-sm btn-ghost" href="/sales">All sales</a>
+            <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/sales">All sales</a>
         </div>
         <div class="table-wrap">
             <table class="data">
@@ -208,7 +208,7 @@ $delta = static function (?float $value): string {
                 <?php foreach ($recentSales as $sale): ?>
                     <?php [$badgeClass, $badgeLabel] = status_badge((string) $sale['status']); ?>
                     <tr>
-                        <td><a class="mono strong" href="/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
+                        <td><a class="mono strong" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
                         <td>
                             <?= e($sale['customer_name'] ?? 'Walk-in') ?>
                             <?php if (!empty($sale['customer_phone'])): ?>
@@ -264,7 +264,7 @@ $delta = static function (?float $value): string {
                         <span class="timeline-dot" style="background:<?= $purchase['status'] === 'paid' ? 'var(--ok-600)' : 'var(--warn-600)' ?>"></span>
                         <div style="flex:1">
                             <div class="flex-between">
-                                <a class="strong" href="/purchases/<?= (int) $purchase['id'] ?>"><?= e($purchase['bill_no']) ?></a>
+                                <a class="strong" href="<?= base_url() ?>/purchases/<?= (int) $purchase['id'] ?>"><?= e($purchase['bill_no']) ?></a>
                                 <span class="num"><?= money($purchase['total']) ?></span>
                             </div>
                             <div class="muted" style="font-size:11.5px">

@@ -13,11 +13,11 @@
     </div>
     <div class="spacer"></div>
     <?php if (can('masters.manage')): ?>
-        <a class="btn btn-ghost" href="/masters">Masters</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/masters">Masters</a>
     <?php endif; ?>
 </div>
 
-<form class="stack" method="post" action="/settings">
+<form class="stack" method="post" action="<?= base_url() ?>/settings">
     <?= csrf_field() ?>
     <?php foreach ($groups as $groupName => $fields): ?>
         <div class="card">
@@ -54,7 +54,7 @@
 
     <div class="card">
         <div class="card-foot">
-            <a class="btn btn-ghost" href="/dashboard">Cancel</a>
+            <a class="btn btn-ghost" href="<?= base_url() ?>/dashboard">Cancel</a>
             <div class="spacer"></div>
             <button class="btn btn-primary" type="submit">Save settings</button>
         </div>

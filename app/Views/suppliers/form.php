@@ -9,7 +9,7 @@ $text = static fn (string $key, mixed $fallback = ''): string => (string) old($k
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/suppliers">Suppliers</a> / <?= $editing ? 'Edit' : 'New' ?></div>
+        <div class="crumb"><a href="<?= base_url() ?>/suppliers">Suppliers</a> / <?= $editing ? 'Edit' : 'New' ?></div>
         <h2><?= $editing ? e($supplier['name']) : 'New supplier' ?></h2>
         <p>Distributors, wholesalers and service partners you buy from.</p>
     </div>

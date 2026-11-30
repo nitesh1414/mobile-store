@@ -12,10 +12,10 @@
         <p>Raise an invoice line by line. IMEI units are assigned automatically when you save.</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/pos">Use point of sale instead</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/pos">Use point of sale instead</a>
 </div>
 
-<form method="post" action="/sales" class="card">
+<form method="post" action="<?= base_url() ?>/sales" class="card">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">
@@ -93,7 +93,7 @@
         </div>
         <div class="flex mt-2">
             <button class="btn btn-primary" type="submit">Save invoice</button>
-            <a class="btn btn-ghost" href="/sales">Cancel</a>
+            <a class="btn btn-ghost" href="<?= base_url() ?>/sales">Cancel</a>
         </div>
     </div>
 </form>

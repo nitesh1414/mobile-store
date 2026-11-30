@@ -20,13 +20,13 @@ foreach ($rows as $row) {
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/reports">Reports</a> / Stock</div>
+        <div class="crumb"><a href="<?= base_url() ?>/reports">Reports</a> / Stock</div>
         <h2>Stock valuation</h2>
         <p>What is on the shelf at cost, and how long it has been sitting there.</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/reports/export/stock">Download catalogue CSV</a>
-    <a class="btn btn-ghost" href="/reports/export/imei">Download IMEI register</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/reports/export/stock">Download catalogue CSV</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/reports/export/imei">Download IMEI register</a>
 </div>
 
 <div class="metrics">
@@ -110,7 +110,7 @@ foreach ($rows as $row) {
                 <?php $value = (float) $row['stock'] * (float) $row['cost_price']; ?>
                 <tr>
                     <td>
-                        <a class="strong" href="/products/<?= (int) $row['id'] ?>"><?= e($row['name']) ?></a>
+                        <a class="strong" href="<?= base_url() ?>/products/<?= (int) $row['id'] ?>"><?= e($row['name']) ?></a>
                         <div class="meta mono"><?= e($row['sku']) ?></div>
                     </td>
                     <td><?= e($row['brand_name'] ?? '—') ?></td>

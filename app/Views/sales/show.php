@@ -20,12 +20,12 @@ $canReturn = can('sales.return') && $sale['status'] !== 'cancelled';
         <p><?= e(short_date($sale['sale_date'])) ?> · raised by <?= e($sale['cashier_name'] ?? 'system') ?></p>
     </div>
     <div class="spacer"></div>
-    <a class="btn" href="/sales/<?= (int) $sale['id'] ?>/invoice">Invoice</a>
+    <a class="btn" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>/invoice">Invoice</a>
     <?php if ($canReturn): ?>
-        <a class="btn" href="/sales/<?= (int) $sale['id'] ?>/return">Return items</a>
+        <a class="btn" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>/return">Return items</a>
     <?php endif; ?>
     <?php if (can('sales.cancel') && $sale['status'] === 'completed'): ?>
-        <form method="post" action="/sales/<?= (int) $sale['id'] ?>/cancel" style="display:inline">
+        <form method="post" action="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>/cancel" style="display:inline">
             <?= csrf_field() ?>
             <button class="btn btn-danger" type="submit"
                     data-confirm="Cancel <?= e($sale['invoice_no']) ?>? Stock will be restored to the shelf.">
@@ -119,7 +119,7 @@ $canReturn = can('sales.return') && $sale['status'] !== 'cancelled';
                     <?php if (!empty($sale['customer_gstin'])): ?>
                         <div class="mt-1"><span class="chip">GSTIN <?= e($sale['customer_gstin']) ?></span></div>
                     <?php endif; ?>
-                    <a class="btn btn-sm mt-2" href="/customers/<?= (int) $sale['customer_id'] ?>">Open customer</a>
+                    <a class="btn btn-sm mt-2" href="<?= base_url() ?>/customers/<?= (int) $sale['customer_id'] ?>">Open customer</a>
                 <?php else: ?>
                     <div class="muted">Walk-in customer</div>
                 <?php endif; ?>
@@ -170,7 +170,7 @@ $canReturn = can('sales.return') && $sale['status'] !== 'cancelled';
 
                 <?php if ($balance > 0.009 && can('payments.record') && $sale['status'] !== 'cancelled'): ?>
                     <a class="btn btn-primary btn-block mt-2"
-                       href="/payments?sale_id=<?= (int) $sale['id'] ?>">Record payment</a>
+                       href="<?= base_url() ?>/payments?sale_id=<?= (int) $sale['id'] ?>">Record payment</a>
                 <?php endif; ?>
             </div>
         </div>

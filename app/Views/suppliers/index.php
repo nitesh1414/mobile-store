@@ -16,12 +16,12 @@
     </div>
     <div class="spacer"></div>
     <?php if (can('suppliers.manage')): ?>
-        <a class="btn btn-primary" href="/suppliers/create">New supplier</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/suppliers/create">New supplier</a>
     <?php endif; ?>
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/suppliers">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/suppliers">
         <div class="search" style="flex:1;min-width:210px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -33,7 +33,7 @@
             <span>Only suppliers we owe</span>
         </label>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/suppliers">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/suppliers">Reset</a>
     </form>
 
     <?php if ($suppliers === []): ?>
@@ -55,7 +55,7 @@
                     <?php $payable = (float) $supplier['outstanding']; ?>
                     <tr>
                         <td>
-                            <a class="strong" href="/suppliers/<?= (int) $supplier['id'] ?>"><?= e($supplier['name']) ?></a>
+                            <a class="strong" href="<?= base_url() ?>/suppliers/<?= (int) $supplier['id'] ?>"><?= e($supplier['name']) ?></a>
                             <?php if ((int) $supplier['is_active'] === 0): ?> <span class="badge badge-muted">Inactive</span><?php endif; ?>
                         </td>
                         <td><?= e($supplier['contact_name'] ?? '—') ?></td>
@@ -67,7 +67,7 @@
                             <?= $payable > 0.009 ? money($payable) : '—' ?>
                         </td>
                         <td class="nowrap"><?= $supplier['last_bill'] ? short_date($supplier['last_bill']) : '—' ?></td>
-                        <td class="right"><a class="btn btn-sm btn-ghost" href="/suppliers/<?= (int) $supplier['id'] ?>">Open</a></td>
+                        <td class="right"><a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/suppliers/<?= (int) $supplier['id'] ?>">Open</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

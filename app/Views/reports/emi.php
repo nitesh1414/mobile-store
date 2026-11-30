@@ -9,12 +9,12 @@
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/reports">Reports</a> / EMI</div>
+        <div class="crumb"><a href="<?= base_url() ?>/reports">Reports</a> / EMI</div>
         <h2>EMI register</h2>
         <p>Financed handset sales and the exposure each finance company carries.</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/reports/export/emi">Download CSV</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/reports/export/emi">Download CSV</a>
 </div>
 
 <div class="metrics">
@@ -88,9 +88,9 @@
                 <?php foreach ($plans as $plan): ?>
                     <?php $financed = (float) $plan['total'] - (float) $plan['emi_down_payment']; ?>
                     <tr>
-                        <td><a class="mono strong" href="/sales/<?= (int) $plan['id'] ?>"><?= e($plan['invoice_no']) ?></a></td>
+                        <td><a class="mono strong" href="<?= base_url() ?>/sales/<?= (int) $plan['id'] ?>"><?= e($plan['invoice_no']) ?></a></td>
                         <td>
-                            <a href="/customers/<?= (int) $plan['customer_id'] ?>"><?= e($plan['customer_name']) ?></a>
+                            <a href="<?= base_url() ?>/customers/<?= (int) $plan['customer_id'] ?>"><?= e($plan['customer_name']) ?></a>
                             <div class="meta mono"><?= e($plan['customer_phone']) ?></div>
                         </td>
                         <td>

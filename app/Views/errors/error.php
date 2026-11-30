@@ -22,7 +22,7 @@ $heading = $titles[$status] ?? 'Request failed';
         <h2 style="font-size:20px;font-weight:700;margin:10px 0 6px;letter-spacing:-.02em"><?= e($heading) ?></h2>
         <p class="muted" style="font-size:13.5px;margin-bottom:20px"><?= e($message) ?></p>
         <div class="flex" style="justify-content:center">
-            <a class="btn" href="/dashboard">Go to dashboard</a>
+            <a class="btn" href="<?= base_url() ?>/dashboard">Go to dashboard</a>
             <a class="btn btn-ghost" href="javascript:history.back()">Go back</a>
         </div>
     </div>

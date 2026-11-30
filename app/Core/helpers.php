@@ -178,3 +178,43 @@ if (!function_exists('render_partial')) {
         return (string) ob_get_clean();
     }
 }
+
+if (!function_exists('base_url')) {
+    /**
+     * The path prefix the application is served under.
+     *
+     * "" at a domain root, "/mobistock" if the app lives in a sub-directory.
+     * Derived from the running script so the same code works in both cases
+     * without editing a config file.
+     */
+    function base_url(): string
+    {
+        return \MobiStock\Core\Request::basePath();
+    }
+}
+
+if (!function_exists('url')) {
+    /**
+     * An absolute application URL that respects the install location.
+     *
+     * Views must use this instead of writing href="/sales": a hard-coded root
+     * path breaks the moment the app is not at the domain root, which is the
+     * normal case on shared hosting (e.g. /LIVEpro/mobile-app).
+     */
+    function url(string $path = '/'): string
+    {
+        $base = base_url();
+        if ($path === '' || $path === '/') {
+            return $base === '' ? '/' : $base . '/';
+        }
+        return $base . '/' . ltrim($path, '/');
+    }
+}
+
+if (!function_exists('asset')) {
+    /** A static asset URL that respects the install location. */
+    function asset(string $path): string
+    {
+        return url('assets/' . ltrim($path, '/'));
+    }
+}

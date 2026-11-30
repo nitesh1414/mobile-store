@@ -79,7 +79,7 @@ $reports = [
             <?php endif; ?>
         </div>
         <div class="card-foot">
-            <a class="btn btn-sm btn-ghost" href="/reports/sales">Open sales register</a>
+            <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/reports/sales">Open sales register</a>
         </div>
     </div>
 

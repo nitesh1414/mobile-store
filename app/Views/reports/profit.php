@@ -24,17 +24,17 @@ $categories = [
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/reports">Reports</a> / Profit</div>
+        <div class="crumb"><a href="<?= base_url() ?>/reports">Reports</a> / Profit</div>
         <h2>Profit &amp; loss</h2>
         <p><?= e($label) ?> · <?= short_date($from) ?> to <?= short_date($to) ?></p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/reports/export/sales?range=<?= e($currentRange) ?>">Download CSV</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/reports/export/sales?range=<?= e($currentRange) ?>">Download CSV</a>
 </div>
 
 <div class="tabs">
     <?php foreach (['today' => 'Today', 'week' => 'This week', 'month' => 'This month', 'quarter' => 'This quarter', 'year' => 'This year', 'all' => 'All time'] as $key => $name): ?>
-        <a class="tab <?= $currentRange === $key ? 'is-active' : '' ?>" href="/reports/profit?range=<?= e($key) ?>"><?= e($name) ?></a>
+        <a class="tab <?= $currentRange === $key ? 'is-active' : '' ?>" href="<?= base_url() ?>/reports/profit?range=<?= e($key) ?>"><?= e($name) ?></a>
     <?php endforeach; ?>
 </div>
 

@@ -20,11 +20,11 @@ $reasons = ['purchase' => 'Purchase', 'sale' => 'Sale', 'return' => 'Return', 'a
         <p>Every quantity change, in order. Nothing edits or deletes a movement.</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/stock">Stock overview</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/stock">Stock overview</a>
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/stock/movements">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/stock/movements">
         <div class="search" style="flex:1;min-width:210px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -50,7 +50,7 @@ $reasons = ['purchase' => 'Purchase', 'sale' => 'Sale', 'return' => 'Return', 'a
             </select>
         </div>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/stock/movements">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/stock/movements">Reset</a>
     </form>
 
     <?php if ($movements === []): ?>
@@ -66,7 +66,7 @@ $reasons = ['purchase' => 'Purchase', 'sale' => 'Sale', 'return' => 'Return', 'a
                     <tr>
                         <td class="nowrap"><?= date_time($move['created_at']) ?></td>
                         <td>
-                            <a href="/products/<?= (int) $move['product_id'] ?>"><?= e($move['product_name']) ?></a>
+                            <a href="<?= base_url() ?>/products/<?= (int) $move['product_id'] ?>"><?= e($move['product_name']) ?></a>
                             <?php if (!empty($move['imei1'])): ?>
                                 <div class="meta mono"><?= e($move['imei1']) ?></div>
                             <?php endif; ?>

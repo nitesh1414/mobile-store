@@ -11,7 +11,7 @@ $payable = (float) $supplier['outstanding'];
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/suppliers">Suppliers</a> / <?= e($supplier['name']) ?></div>
+        <div class="crumb"><a href="<?= base_url() ?>/suppliers">Suppliers</a> / <?= e($supplier['name']) ?></div>
         <h2><?= e($supplier['name']) ?></h2>
         <p>
             <?= e($supplier['phone']) ?>
@@ -22,13 +22,13 @@ $payable = (float) $supplier['outstanding'];
     </div>
     <div class="spacer"></div>
     <?php if (can('payments.record')): ?>
-        <a class="btn" href="/payments?supplier=<?= (int) $supplier['id'] ?>">Record payment</a>
+        <a class="btn" href="<?= base_url() ?>/payments?supplier=<?= (int) $supplier['id'] ?>">Record payment</a>
     <?php endif; ?>
     <?php if (can('suppliers.manage')): ?>
-        <a class="btn btn-ghost" href="/suppliers/<?= (int) $supplier['id'] ?>/edit">Edit</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/suppliers/<?= (int) $supplier['id'] ?>/edit">Edit</a>
     <?php endif; ?>
     <?php if (can('purchases.create')): ?>
-        <a class="btn btn-primary" href="/purchases/create?supplier=<?= (int) $supplier['id'] ?>">Receive stock</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/purchases/create?supplier=<?= (int) $supplier['id'] ?>">Receive stock</a>
     <?php endif; ?>
 </div>
 
@@ -68,7 +68,7 @@ $payable = (float) $supplier['outstanding'];
                     <?php foreach ($purchases as $purchase): ?>
                         <?php [$b, $l] = status_badge((string) $purchase['status']); ?>
                         <tr>
-                            <td><a class="mono strong" href="/purchases/<?= (int) $purchase['id'] ?>"><?= e($purchase['bill_no']) ?></a></td>
+                            <td><a class="mono strong" href="<?= base_url() ?>/purchases/<?= (int) $purchase['id'] ?>"><?= e($purchase['bill_no']) ?></a></td>
                             <td class="nowrap"><?= short_date($purchase['bill_date']) ?></td>
                             <td class="num"><?= money($purchase['total']) ?></td>
                             <td class="num"><?= money($purchase['paid_amount']) ?></td>
@@ -95,7 +95,7 @@ $payable = (float) $supplier['outstanding'];
                             <td class="nowrap"><?= date_time($payment['paid_at']) ?></td>
                             <td>
                                 <?php if (!empty($payment['bill_no'])): ?>
-                                    <a class="mono" href="/purchases/<?= (int) $payment['purchase_id'] ?>"><?= e($payment['bill_no']) ?></a>
+                                    <a class="mono" href="<?= base_url() ?>/purchases/<?= (int) $payment['purchase_id'] ?>"><?= e($payment['bill_no']) ?></a>
                                 <?php else: ?>
                                     <span class="muted">On account</span>
                                 <?php endif; ?>
@@ -117,7 +117,7 @@ $payable = (float) $supplier['outstanding'];
         <div class="card-body">
             <div class="flex" style="flex-wrap:wrap;gap:.5rem">
                 <?php foreach ($products as $product): ?>
-                    <a class="chip" href="/products/<?= (int) $product['id'] ?>"><?= e($product['name']) ?>
+                    <a class="chip" href="<?= base_url() ?>/products/<?= (int) $product['id'] ?>"><?= e($product['name']) ?>
                         <span class="muted mono"><?= e($product['sku']) ?></span></a>
                 <?php endforeach; ?>
             </div>

@@ -8,13 +8,13 @@
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/stock">Stock</a> / Adjust</div>
+        <div class="crumb"><a href="<?= base_url() ?>/stock">Stock</a> / Adjust</div>
         <h2>Adjust stock</h2>
         <p>For damage, physical counts and corrections. A reason is required and every adjustment is logged.</p>
     </div>
 </div>
 
-<form class="card" method="post" action="/stock/adjust" id="adjust-form">
+<form class="card" method="post" action="<?= base_url() ?>/stock/adjust" id="adjust-form">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">
@@ -67,7 +67,7 @@
         </div>
     </div>
     <div class="card-foot">
-        <a class="btn btn-ghost" href="/stock">Cancel</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/stock">Cancel</a>
         <div class="spacer"></div>
         <button class="btn btn-primary" type="submit">Record adjustment</button>
     </div>

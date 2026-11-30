@@ -12,7 +12,7 @@ $text = static fn (string $key, mixed $fallback = ''): string => (string) old($k
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/products">Products</a> / <?= $editing ? 'Edit' : 'New' ?></div>
+        <div class="crumb"><a href="<?= base_url() ?>/products">Products</a> / <?= $editing ? 'Edit' : 'New' ?></div>
         <h2><?= $editing ? e($product['name']) : 'New product' ?></h2>
         <p>Handsets are tracked unit by unit with IMEIs; accessories are tracked by quantity.</p>
     </div>

@@ -21,11 +21,11 @@ $query = array_filter(['q' => $q, 'status' => $status, 'product' => $productId ?
            <?= number_format((int) $counts['returned']) ?> returned · <?= number_format((int) $counts['damaged']) ?> damaged</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/stock">Stock overview</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/stock">Stock overview</a>
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/stock/units">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/stock/units">
         <div class="search" style="flex:1;min-width:210px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -51,7 +51,7 @@ $query = array_filter(['q' => $q, 'status' => $status, 'product' => $productId ?
             </select>
         </div>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/stock/units">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/stock/units">Reset</a>
     </form>
 
     <?php if ($units === []): ?>
@@ -75,7 +75,7 @@ $query = array_filter(['q' => $q, 'status' => $status, 'product' => $productId ?
                     <tr>
                         <td class="mono strong"><?= e($unit['imei1']) ?></td>
                         <td>
-                            <a href="/products/<?= (int) $unit['product_id'] ?>"><?= e($unit['product_name']) ?></a>
+                            <a href="<?= base_url() ?>/products/<?= (int) $unit['product_id'] ?>"><?= e($unit['product_name']) ?></a>
                             <div class="meta mono"><?= e($unit['sku']) ?></div>
                         </td>
                         <td><span class="badge <?= $badge ?>"><?= e($label) ?></span></td>
@@ -84,7 +84,7 @@ $query = array_filter(['q' => $q, 'status' => $status, 'product' => $productId ?
                         <td class="num"><?= money($unit['cost_price']) ?></td>
                         <td>
                             <?php if (!empty($unit['invoice_no'])): ?>
-                                <a class="mono" href="/sales/<?= (int) $unit['sale_id'] ?>"><?= e($unit['invoice_no']) ?></a>
+                                <a class="mono" href="<?= base_url() ?>/sales/<?= (int) $unit['sale_id'] ?>"><?= e($unit['invoice_no']) ?></a>
                             <?php elseif (!empty($unit['bill_no'])): ?>
                                 <span class="mono muted"><?= e($unit['bill_no']) ?></span>
                             <?php else: ?>
@@ -94,7 +94,7 @@ $query = array_filter(['q' => $q, 'status' => $status, 'product' => $productId ?
                         <?php if (can('stock.adjust')): ?>
                             <td class="right">
                                 <?php if ($unit['status'] !== 'sold'): ?>
-                                    <form method="post" action="/stock/units/<?= (int) $unit['id'] ?>/status" class="nowrap">
+                                    <form method="post" action="<?= base_url() ?>/stock/units/<?= (int) $unit['id'] ?>/status" class="nowrap">
                                         <?= csrf_field() ?>
                                         <select class="select select-sm" name="status" onchange="this.form.submit()"
                                                 aria-label="Change state for IMEI <?= e($unit['imei1']) ?>">

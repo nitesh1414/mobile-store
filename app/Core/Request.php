@@ -19,15 +19,49 @@ final class Request
     ) {
     }
 
+    /**
+     * Path prefix the app is installed under: "" at a domain root,
+     * "/LIVEpro/mobile-app" when served from a sub-directory.
+     *
+     * Works out where the front controller lives from the running script,
+     * then removes that from the request URI. Both the router (to match a
+     * route) and url()/asset() (to build links) read it, so they can never
+     * disagree about where the application sits.
+     */
+    public static function basePath(): string
+    {
+        $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $uri = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
+
+        // The script name normally ends in /index.php; if the host rewrote the
+        // request to the front controller some other way, fall back to the
+        // directory it lives in.
+        $scriptDir = rtrim(str_replace('/index.php', '', $script), '/');
+        if ($scriptDir === '' || $script === '') {
+            return '';
+        }
+
+        // A redirect to /login from a URI that already starts with the script
+        // directory is a no-match for the base; guard against that by only
+        // accepting a prefix that actually appears at the start of the URI.
+        if (str_starts_with($uri, $scriptDir . '/') || $uri === $scriptDir) {
+            return $scriptDir;
+        }
+
+        // Fall back to the APP_BASE_URL override for hosts whose SCRIPT_NAME
+        // does not reflect the public path (proxies, some cPanel setups).
+        $configured = \MobiStock\Core\Config::get('APP_BASE_URL');
+        return is_string($configured) ? rtrim($configured, '/') : '';
+    }
+
     public static function capture(): self
     {
         $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
         $uri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
         $path = parse_url($uri, PHP_URL_PATH) ?: '/';
 
-        // Support being served from a sub-directory (e.g. /mobistock/public).
-        $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-        $base = rtrim(str_replace('/index.php', '', $script), '/');
+        // Support being served from a sub-directory (e.g. /LIVEpro/mobile-app).
+        $base = self::basePath();
         if ($base !== '' && str_starts_with($path, $base)) {
             $path = substr($path, strlen($base));
         }

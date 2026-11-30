@@ -23,7 +23,7 @@ $monthTotal = max(0.0001, $thisMonth);
     </div>
     <div class="spacer"></div>
     <?php if (can('expenses.manage')): ?>
-        <a class="btn btn-primary" href="/expenses/create">Record expense</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/expenses/create">Record expense</a>
     <?php endif; ?>
 </div>
 
@@ -63,7 +63,7 @@ $monthTotal = max(0.0001, $thisMonth);
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/expenses">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/expenses">
         <div class="search" style="flex:1;min-width:200px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -81,7 +81,7 @@ $monthTotal = max(0.0001, $thisMonth);
         <div class="field" style="min-width:140px"><input class="input" type="date" name="from" value="<?= e($filters['from']) ?>"></div>
         <div class="field" style="min-width:140px"><input class="input" type="date" name="to" value="<?= e($filters['to']) ?>"></div>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/expenses">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/expenses">Reset</a>
     </form>
 
     <?php if ($expenses === []): ?>
@@ -109,7 +109,7 @@ $monthTotal = max(0.0001, $thisMonth);
                         <td class="muted"><?= e($expense['recorded_by'] ?? '—') ?></td>
                         <?php if (can('expenses.manage')): ?>
                             <td class="right">
-                                <form method="post" action="/expenses/<?= (int) $expense['id'] ?>/delete"
+                                <form method="post" action="<?= base_url() ?>/expenses/<?= (int) $expense['id'] ?>/delete"
                                       data-confirm="Remove this expense? This cannot be undone.">
                                     <?= csrf_field() ?>
                                     <button class="btn btn-sm btn-ghost" type="submit">Delete</button>

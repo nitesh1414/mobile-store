@@ -8,13 +8,13 @@
 ?>
 <div class="page-head">
     <div>
-        <div class="crumb"><a href="/expenses">Expenses</a> / New</div>
+        <div class="crumb"><a href="<?= base_url() ?>/expenses">Expenses</a> / New</div>
         <h2>Record expense</h2>
         <p>Running costs reduce the month's profit in reports.</p>
     </div>
 </div>
 
-<form class="card" method="post" action="/expenses">
+<form class="card" method="post" action="<?= base_url() ?>/expenses">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">
@@ -61,7 +61,7 @@
         </div>
     </div>
     <div class="card-foot">
-        <a class="btn btn-ghost" href="/expenses">Cancel</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/expenses">Cancel</a>
         <div class="spacer"></div>
         <button class="btn btn-primary" type="submit">Save expense</button>
     </div>

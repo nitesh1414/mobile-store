@@ -14,14 +14,14 @@ $kinds = ['handset' => 'Handset', 'accessory' => 'Accessory', 'service' => 'Serv
         <p>Reference lists used by the product form and the till.</p>
     </div>
     <div class="spacer"></div>
-    <a class="btn btn-ghost" href="/settings">Settings</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/settings">Settings</a>
 </div>
 
 <div class="split">
     <div class="card">
         <div class="card-head"><h3>Brands</h3><div class="spacer"></div>
             <span class="muted"><?= count($brands) ?></span></div>
-        <form class="toolbar" method="post" action="/masters/brands">
+        <form class="toolbar" method="post" action="<?= base_url() ?>/masters/brands">
             <?= csrf_field() ?>
             <input class="input" name="name" placeholder="Add a brand" maxlength="80" required style="flex:1">
             <button class="btn btn-primary" type="submit">Add</button>
@@ -45,7 +45,7 @@ $kinds = ['handset' => 'Handset', 'accessory' => 'Accessory', 'service' => 'Serv
     <div class="card">
         <div class="card-head"><h3>Categories</h3><div class="spacer"></div>
             <span class="muted"><?= count($categories) ?></span></div>
-        <form class="toolbar" method="post" action="/masters/categories">
+        <form class="toolbar" method="post" action="<?= base_url() ?>/masters/categories">
             <?= csrf_field() ?>
             <input class="input" name="name" placeholder="Add a category" maxlength="80" required style="flex:1">
             <select class="select" name="kind" style="max-width:140px">
@@ -76,7 +76,7 @@ $kinds = ['handset' => 'Handset', 'accessory' => 'Accessory', 'service' => 'Serv
 <div class="card">
     <div class="card-head"><h3>Finance companies</h3><div class="spacer"></div>
         <span class="muted"><?= count($finance) ?> · used for EMI sales</span></div>
-    <form class="toolbar" method="post" action="/masters/finance">
+    <form class="toolbar" method="post" action="<?= base_url() ?>/masters/finance">
         <?= csrf_field() ?>
         <input class="input" name="name" placeholder="Company name" maxlength="80" required style="flex:1;min-width:180px">
         <div class="field" style="min-width:130px">

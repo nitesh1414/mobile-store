@@ -28,7 +28,7 @@ $preselectPurchase = (int) ($_GET['purchase'] ?? 0);
 <div class="split">
     <div class="card">
         <div class="card-head"><h3>Record a payment</h3></div>
-        <form method="post" action="/payments" class="card-body">
+        <form method="post" action="<?= base_url() ?>/payments" class="card-body">
             <?= csrf_field() ?>
             <div class="form-grid">
                 <div class="field" style="grid-column:1/-1">
@@ -133,11 +133,11 @@ $preselectPurchase = (int) ($_GET['purchase'] ?? 0);
                         <tbody>
                         <?php foreach (array_slice($openSales, 0, 8) as $sale): ?>
                             <tr>
-                                <td><a class="mono" href="/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
+                                <td><a class="mono" href="<?= base_url() ?>/sales/<?= (int) $sale['id'] ?>"><?= e($sale['invoice_no']) ?></a></td>
                                 <td><?= e($sale['customer_name'] ?? 'Walk-in') ?></td>
                                 <td class="num strong"><?= money($sale['due']) ?></td>
                                 <td class="right">
-                                    <a class="btn btn-sm btn-ghost" href="/payments?sale=<?= (int) $sale['id'] ?>">Settle</a>
+                                    <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/payments?sale=<?= (int) $sale['id'] ?>">Settle</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -159,11 +159,11 @@ $preselectPurchase = (int) ($_GET['purchase'] ?? 0);
                         <tbody>
                         <?php foreach (array_slice($openPurchases, 0, 8) as $bill): ?>
                             <tr>
-                                <td><a class="mono" href="/purchases/<?= (int) $bill['id'] ?>"><?= e($bill['bill_no']) ?></a></td>
+                                <td><a class="mono" href="<?= base_url() ?>/purchases/<?= (int) $bill['id'] ?>"><?= e($bill['bill_no']) ?></a></td>
                                 <td><?= e($bill['supplier_name']) ?></td>
                                 <td class="num strong"><?= money($bill['due']) ?></td>
                                 <td class="right">
-                                    <a class="btn btn-sm btn-ghost" href="/payments?purchase=<?= (int) $bill['id'] ?>">Settle</a>
+                                    <a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/payments?purchase=<?= (int) $bill['id'] ?>">Settle</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -176,7 +176,7 @@ $preselectPurchase = (int) ($_GET['purchase'] ?? 0);
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/payments">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/payments">
         <div class="search" style="flex:1;min-width:200px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -203,7 +203,7 @@ $preselectPurchase = (int) ($_GET['purchase'] ?? 0);
         <div class="field" style="min-width:140px"><input class="input" type="date" name="from" value="<?= e($filters['from']) ?>"></div>
         <div class="field" style="min-width:140px"><input class="input" type="date" name="to" value="<?= e($filters['to']) ?>"></div>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/payments">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/payments">Reset</a>
     </form>
 
     <?php if ($payments === []): ?>
@@ -225,16 +225,16 @@ $preselectPurchase = (int) ($_GET['purchase'] ?? 0);
                         </td>
                         <td>
                             <?php if ($isIn): ?>
-                                <a href="/customers/<?= (int) $payment['party_id'] ?>"><?= e($payment['party_name'] ?? '—') ?></a>
+                                <a href="<?= base_url() ?>/customers/<?= (int) $payment['party_id'] ?>"><?= e($payment['party_name'] ?? '—') ?></a>
                             <?php else: ?>
-                                <a href="/suppliers/<?= (int) $payment['party_id'] ?>"><?= e($payment['party_name'] ?? '—') ?></a>
+                                <a href="<?= base_url() ?>/suppliers/<?= (int) $payment['party_id'] ?>"><?= e($payment['party_name'] ?? '—') ?></a>
                             <?php endif; ?>
                         </td>
                         <td>
                             <?php if (!empty($payment['invoice_no'])): ?>
-                                <a class="mono" href="/sales/<?= (int) $payment['sale_id'] ?>"><?= e($payment['invoice_no']) ?></a>
+                                <a class="mono" href="<?= base_url() ?>/sales/<?= (int) $payment['sale_id'] ?>"><?= e($payment['invoice_no']) ?></a>
                             <?php elseif (!empty($payment['bill_no'])): ?>
-                                <a class="mono" href="/purchases/<?= (int) $payment['purchase_id'] ?>"><?= e($payment['bill_no']) ?></a>
+                                <a class="mono" href="<?= base_url() ?>/purchases/<?= (int) $payment['purchase_id'] ?>"><?= e($payment['bill_no']) ?></a>
                             <?php else: ?>
                                 <span class="muted">On account</span>
                             <?php endif; ?>

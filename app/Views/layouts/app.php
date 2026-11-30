@@ -49,8 +49,9 @@ $pageTitle = $title ?? $storeName;
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= e($csrf ?? '') ?>">
     <title><?= e($pageTitle) ?> · <?= e($storeName) ?></title>
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/css/app.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232f6bff'/><text y='68' x='50' font-size='54' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>M</text></svg>">
+    <script>window.MOBISTOCK_BASE = <?= json_encode(base_url()) ?>;</script>
 </head>
 <body>
 <div class="shell">
@@ -97,7 +98,7 @@ $pageTitle = $title ?? $storeName;
                     <div class="who-name"><?= e($user['name'] ?? 'Guest') ?></div>
                     <div class="who-role"><?= e($user['role'] ?? '') ?></div>
                 </div>
-                <form method="post" action="/logout" style="margin-left:auto">
+                <form method="post" action="<?= base_url() ?>/logout" style="margin-left:auto">
                     <?= csrf_field() ?>
                     <button class="btn btn-ghost btn-sm" type="submit" title="Sign out" aria-label="Sign out"
                             style="color:#8b96ab">
@@ -123,7 +124,7 @@ $pageTitle = $title ?? $storeName;
             </div>
             <div class="topbar-actions">
                 <?php if (can('sales.create')): ?>
-                    <a class="btn btn-primary" href="/pos">
+                    <a class="btn btn-primary" href="<?= base_url() ?>/pos">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 5v14M5 12h14"></path>
@@ -161,6 +162,6 @@ $pageTitle = $title ?? $storeName;
     </div>
 </div>
 
-<script src="/assets/js/app.js" defer></script>
+<script src="<?= base_url() ?>/assets/js/app.js" defer></script>
 </body>
 </html>

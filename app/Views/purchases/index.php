@@ -19,12 +19,12 @@ $query = array_filter($filters, static fn ($v) => $v !== '');
     </div>
     <div class="spacer"></div>
     <?php if (can('purchases.create')): ?>
-        <a class="btn btn-primary" href="/purchases/create">Receive stock</a>
+        <a class="btn btn-primary" href="<?= base_url() ?>/purchases/create">Receive stock</a>
     <?php endif; ?>
 </div>
 
 <div class="card">
-    <form class="toolbar" method="get" action="/purchases">
+    <form class="toolbar" method="get" action="<?= base_url() ?>/purchases">
         <div class="search" style="flex:1;min-width:190px">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
@@ -46,7 +46,7 @@ $query = array_filter($filters, static fn ($v) => $v !== '');
             <input class="input" type="date" name="to" value="<?= e($filters['to']) ?>" aria-label="To date">
         </div>
         <button class="btn" type="submit">Filter</button>
-        <a class="btn btn-ghost" href="/purchases">Reset</a>
+        <a class="btn btn-ghost" href="<?= base_url() ?>/purchases">Reset</a>
     </form>
 
     <?php if ($purchases === []): ?>
@@ -70,14 +70,14 @@ $query = array_filter($filters, static fn ($v) => $v !== '');
                     $owing = (float) $purchase['total'] - (float) $purchase['paid_amount'];
                     ?>
                     <tr>
-                        <td><a class="mono strong" href="/purchases/<?= (int) $purchase['id'] ?>"><?= e($purchase['bill_no']) ?></a></td>
+                        <td><a class="mono strong" href="<?= base_url() ?>/purchases/<?= (int) $purchase['id'] ?>"><?= e($purchase['bill_no']) ?></a></td>
                         <td><?= e($purchase['supplier_name']) ?></td>
                         <td class="nowrap"><?= short_date($purchase['bill_date']) ?></td>
                         <td class="num strong"><?= money($purchase['total']) ?></td>
                         <td class="num"><?= money($purchase['paid_amount']) ?></td>
                         <td class="num"><?= $owing > 0.009 ? money($owing) : '—' ?></td>
                         <td><span class="badge <?= $badge ?>"><?= e($label) ?></span></td>
-                        <td class="right"><a class="btn btn-sm btn-ghost" href="/purchases/<?= (int) $purchase['id'] ?>">Open</a></td>
+                        <td class="right"><a class="btn btn-sm btn-ghost" href="<?= base_url() ?>/purchases/<?= (int) $purchase['id'] ?>">Open</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>

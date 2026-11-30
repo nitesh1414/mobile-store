@@ -111,11 +111,73 @@ cp .env.example .env          # set DB_* and APP_URL
 mysql -u root -p -e "CREATE DATABASE mobistock CHARACTER SET utf8mb4"
 mysql -u root -p mobistock < database/schema.sql
 mysql -u root -p mobistock < database/seed.sql     # optional demo shop
-
-php -S 0.0.0.0:8080 -t public   # or point Apache/nginx at public/
 ```
 
-The document root must be `public/`. Nothing outside it needs to be web-reachable.
+Then pick how you want to serve it. **The application works from a domain root
+or from any sub-directory** — it works out its own base path from the running
+script, so there is no URL to configure.
+
+#### A. Point the document root at `public/` (recommended)
+
+Apache:
+
+```apache
+<VirtualHost *:80>
+    ServerName mobistock.local
+    DocumentRoot "C:/xampp/htdocs/mobile-store/public"
+    <Directory "C:/xampp/htdocs/mobile-store/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+nginx:
+
+```nginx
+root /var/www/mobile-store/public;
+index index.php;
+location / { try_files $uri $uri/ /index.php?$query_string; }
+location ~ \.php$ { fastcgi_pass unix:/run/php/php8.2-fpm.sock; include fastcgi_params;
+                     fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name; }
+```
+
+#### B. Cannot change the document root? Drop the folder in and use the root `.htaccess`
+
+This is the normal situation on shared hosting and on XAMPP/WAMP when you just
+copy the project into `htdocs`. The project root ships an `.htaccess` that
+forwards every request into `public/`, so:
+
+```
+C:/xampp/htdocs/LIVEpro/mobile-app/     <- the whole project
+                                  .htaccess   <- forwards to public/
+                                  public/index.php
+```
+
+…is reachable at **http://localhost/LIVEpro/mobile-app/login** with no further
+configuration. `app/`, `config/`, `.env`, `database/` and `storage/` are denied
+by that same file so source and secrets stay unreachable.
+
+#### C. No Apache at all — PHP's built-in server
+
+```bash
+php -S localhost:80 -t public public/router.php
+```
+
+The router script supplies the pretty-URL rewriting the built-in server lacks.
+To test a sub-directory install locally:
+
+```bash
+php -S localhost:80 -t public public/router.php     # serves at /
+```
+
+#### Sanity check
+
+Whatever you choose, `GET /login` should return the sign-in page and
+`GET /dashboard` (signed out) should redirect to `/login`. If you see Apache's
+own **"Not Found"** page with `Apache/2.4.x Server at localhost Port 80` in the
+footer, Apache never reached PHP — that is a document-root or
+`AllowOverride`/`mod_rewrite` problem, not an application error.
 
 ### Demo logins
 
@@ -204,6 +266,13 @@ writes a positive movement, and marks the invoice `returned`. Nothing is deleted
 **Settings beat environment.** The `settings` table overrides `.env`, so the shop
 name on the invoice is the name the owner typed into Settings, not a forgotten
 deploy variable.
+
+**Base path is derived, not configured.** `Request::basePath()` reads the running
+script name and strips it from the request URI; `url()` and `asset()` prepend it
+to every link, and `Response::redirect()` prepends it to every Location header.
+One helper at each boundary means the routing and the links can never disagree
+about where the app is mounted — the failure mode that makes sub-directory
+installs serve a page with dead stylesheets and 404s on every click.
 
 ---
 

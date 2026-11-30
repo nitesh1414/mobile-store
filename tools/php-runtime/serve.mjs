@@ -172,9 +172,14 @@ function watchWorkspace() {
   setInterval(() => SCAN.forEach((dir) => stat(dir, path.relative(ROOT, dir))), 700);
 }
 
+// Serve the app from a sub-directory by setting BASE_PATH (e.g. /mobistock)
+// to match where the front controller lives on the real host. Used to prove
+// sub-directory installs behave the same as a domain root.
+const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/$/, '');
+
 const bootstrap = `<?php
 // Entry shim: the front controller expects to be the script named index.php
-$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['SCRIPT_NAME'] = '${BASE_PATH}/index.php';
 $_SERVER['SCRIPT_FILENAME'] = '/workspace/public/index.php';
 require '/workspace/public/index.php';
 `;
@@ -206,12 +211,26 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     const pathname = decodeURIComponent(url.pathname);
 
+    // When serving under a base path, only requests inside it reach the app.
+    // Outside it the front controller would not exist on a real host either.
+    let pathForApp = pathname;
+    if (BASE_PATH !== '') {
+      if (pathname === BASE_PATH) {
+        pathForApp = '/';
+      } else if (pathname.startsWith(BASE_PATH + '/')) {
+        pathForApp = pathname.slice(BASE_PATH.length);
+      } else {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('Not Found (outside BASE_PATH ' + BASE_PATH + ')');
+      }
+    }
+
     // Static assets are served by Node directly from public/.
     if (req.method === 'GET' || req.method === 'HEAD') {
-      const candidate = path.join(PUBLIC_DIR, pathname);
+      const candidate = path.join(PUBLIC_DIR, pathForApp);
       if (
-        pathname !== '/' &&
-        !pathname.startsWith('/index.php') &&
+        pathForApp !== '/' &&
+        !pathForApp.startsWith('/index.php') &&
         candidate.startsWith(PUBLIC_DIR) &&
         fs.existsSync(candidate) &&
         fs.statSync(candidate).isFile()
@@ -247,7 +266,7 @@ const server = http.createServer(async (req, res) => {
       SERVER_PORT: String(PORT),
       HTTP_HOST: String(req.headers.host || 'localhost'),
       REMOTE_ADDR: String(req.socket.remoteAddress || '127.0.0.1'),
-      SCRIPT_NAME: '/index.php',
+      SCRIPT_NAME: `${BASE_PATH}/index.php`,
       PHP_SELF: '/index.php',
     };
     for (const [k, v] of Object.entries(req.headers)) {
@@ -257,7 +276,7 @@ const server = http.createServer(async (req, res) => {
     if (rawBody.length) serverVars.CONTENT_LENGTH = String(rawBody.length);
 
     const result = await runPhp({
-      relativeUri: pathname + url.search,
+      relativeUri: pathForApp + url.search,
       method: req.method,
       headers: req.headers,
       body: rawBody.toString('utf8'),

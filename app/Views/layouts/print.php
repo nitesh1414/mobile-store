@@ -12,7 +12,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'MobiStock') ?></title>
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="<?= base_url() ?>/assets/css/app.css">
     <style>
         body { background: #f1f4f9; }
         .print-bar {
@@ -21,13 +21,14 @@
         }
         @media print { .print-bar { display: none !important; } body { background: #fff; } }
     </style>
+    <script>window.MOBISTOCK_BASE = <?= json_encode(base_url()) ?>;</script>
 </head>
 <body>
 <div class="print-bar no-print">
-    <a class="btn btn-ghost" href="/sales">Back to sales</a>
+    <a class="btn btn-ghost" href="<?= base_url() ?>/sales">Back to sales</a>
     <button class="btn btn-primary" type="button" onclick="window.print()">Print / save PDF</button>
 </div>
 <?= $content ?>
-<script src="/assets/js/app.js" defer></script>
+<script src="<?= base_url() ?>/assets/js/app.js" defer></script>
 </body>
 </html>
