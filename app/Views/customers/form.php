@@ -5,6 +5,7 @@
  * @var array<string,mixed>|null $customer
  */
 $editing = $customer !== null;
+$customerUrl = url($editing ? '/customers/' . (int) $customer['id'] : '/customers');
 $text = static fn (string $key, mixed $fallback = ''): string => (string) old($key, $customer[$key] ?? $fallback);
 ?>
 <div class="page-head">
@@ -15,7 +16,7 @@ $text = static fn (string $key, mixed $fallback = ''): string => (string) old($k
     </div>
 </div>
 
-<form class="card" method="post" action="<?= $editing ? '/customers/' . (int) $customer['id'] : '/customers' ?>">
+<form class="card" method="post" action="<?= e($customerUrl) ?>">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">
@@ -64,7 +65,7 @@ $text = static fn (string $key, mixed $fallback = ''): string => (string) old($k
         </div>
     </div>
     <div class="card-foot">
-        <a class="btn btn-ghost" href="<?= $editing ? '/customers/' . (int) $customer['id'] : '/customers' ?>">Cancel</a>
+        <a class="btn btn-ghost" href="<?= e($customerUrl) ?>">Cancel</a>
         <div class="spacer"></div>
         <button class="btn btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Add customer' ?></button>
     </div>

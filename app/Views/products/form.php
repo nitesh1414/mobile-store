@@ -7,7 +7,7 @@
  * @var list<array<string,mixed>> $categories
  */
 $editing = $product !== null;
-$action = $editing ? '/products/' . (int) $product['id'] : '/products';
+$productUrl = url($editing ? '/products/' . (int) $product['id'] : '/products');
 $text = static fn (string $key, mixed $fallback = ''): string => (string) old($key, $product[$key] ?? $fallback);
 ?>
 <div class="page-head">
@@ -18,7 +18,7 @@ $text = static fn (string $key, mixed $fallback = ''): string => (string) old($k
     </div>
 </div>
 
-<form class="card" method="post" action="<?= e(base_url() . $action) ?>">
+<form class="card" method="post" action="<?= e($productUrl) ?>">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">
@@ -104,7 +104,7 @@ $text = static fn (string $key, mixed $fallback = ''): string => (string) old($k
         </div>
     </div>
     <div class="card-foot">
-        <a class="btn btn-ghost" href="<?= $editing ? '/products/' . (int) $product['id'] : '/products' ?>">Cancel</a>
+        <a class="btn btn-ghost" href="<?= e($productUrl) ?>">Cancel</a>
         <div class="spacer"></div>
         <button class="btn btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Add product' ?></button>
     </div>

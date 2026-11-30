@@ -6,6 +6,7 @@
  * @var array<string,string> $roles
  */
 $editing = $staff !== null;
+$userUrl = url($editing ? '/users/' . (int) $staff['id'] : '/users');
 $text = static fn (string $key, mixed $fallback = ''): string => (string) old($key, $staff[$key] ?? $fallback);
 $roleLabels = ['admin' => 'Administrator', 'manager' => 'Manager', 'cashier' => 'Cashier', 'technician' => 'Technician'];
 ?>
@@ -17,7 +18,7 @@ $roleLabels = ['admin' => 'Administrator', 'manager' => 'Manager', 'cashier' => 
     </div>
 </div>
 
-<form class="card" method="post" action="<?= $editing ? '/users/' . (int) $staff['id'] : '/users' ?>">
+<form class="card" method="post" action="<?= e($userUrl) ?>">
     <?= csrf_field() ?>
     <div class="card-body">
         <div class="form-grid">
@@ -67,7 +68,7 @@ $roleLabels = ['admin' => 'Administrator', 'manager' => 'Manager', 'cashier' => 
         </div>
     </div>
     <div class="card-foot">
-        <a class="btn btn-ghost" href="<?= base_url() ?>/users">Cancel</a>
+        <a class="btn btn-ghost" href="<?= e(url('/users')) ?>">Cancel</a>
         <div class="spacer"></div>
         <button class="btn btn-primary" type="submit"><?= $editing ? 'Save changes' : 'Create account' ?></button>
     </div>
