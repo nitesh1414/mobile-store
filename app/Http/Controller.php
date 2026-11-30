@@ -67,9 +67,35 @@ abstract class Controller
     protected function verifyCsrf(): void
     {
         $token = $this->request->input('_token');
-        if (!Session::verifyCsrf(is_string($token) ? $token : null)) {
-            throw new \MobiStock\Core\HttpException(419, 'Your session expired. Please try again.');
+        if (Session::verifyCsrf(is_string($token) ? $token : null)) {
+            return;
         }
+
+        // Distinguish the two failures, because the fix differs. No session at
+        // all means the cookie never came back; a session that lacks our token
+        // means the browser is holding several cookies and PHP read another.
+        if (!Session::isActive()) {
+            throw new \MobiStock\Core\HttpException(
+                419,
+                'PHP could not start a session on this server, so forms cannot be verified. '
+                . 'Check that session.save_path is writable — /health reports it.'
+            );
+        }
+
+        if (Session::isFreshSession()) {
+            throw new \MobiStock\Core\HttpException(
+                419,
+                'The browser did not return a session cookie, so the form could not be verified. '
+                . 'Enable cookies for this site and reload the page.'
+            );
+        }
+
+        throw new \MobiStock\Core\HttpException(
+            419,
+            Session::hasDuplicateCookie()
+                ? 'This browser holds more than one session cookie for this site. The duplicates were cleared — reload the page and sign in again.'
+                : 'The sign-in form was stale. Reload the page and sign in again.'
+        );
     }
 
     /** @param array<string, mixed> $extra */

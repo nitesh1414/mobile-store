@@ -10,6 +10,7 @@ namespace MobiStock\Core;
 final class Session
 {
     private static bool $started = false;
+    private static bool $active = false;
 
     public static function start(): void
     {
@@ -18,7 +19,20 @@ final class Session
             return;
         }
 
-        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+        // Starting a session sets a cookie, so it cannot happen once anything
+        // has been written. The old code simply skipped the start in that case
+        // but still reported success: $_SESSION then behaved as a plain array,
+        // the CSRF token was regenerated on every request, and every form
+        // submission failed verification forever. Data can still be written to
+        // the buffer, so clear it and carry on.
+        if (PHP_SAPI !== 'cli' && headers_sent($file, $line)) {
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            ob_start();
+        }
+
+        if (PHP_SAPI !== 'cli') {
             // Secure cookies require HTTPS; behind a TLS-terminating proxy the
             // app sees plain HTTP, so this must follow the request, not the host.
             $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -56,14 +70,26 @@ final class Session
                 ini_set('session.save_path', $own);
             }
 
-            @session_start();
+            if (!@session_start()) {
+                // Do not pretend: a session that could not start cannot store
+                // the CSRF token, and silent failure here shows up much later
+                // as an unexplained 419 on every form.
+                error_log('MobiStock: session_start() failed (save_path='
+                    . (string) ini_get('session.save_path') . ')');
+            }
 
             // Marks a session this browser actually carried over. Its absence
             // on a POST means the token came from a session that no longer
             // exists, which AuthController reports instead of failing silently.
-            if (session_status() === PHP_SESSION_ACTIVE && !isset($_SESSION['_started_at'])) {
+            self::$active = session_status() === PHP_SESSION_ACTIVE;
+
+            if (self::$active && !isset($_SESSION['_started_at'])) {
                 $_SESSION['_started_at'] = time();
             }
+        }
+
+        if (PHP_SAPI === 'cli') {
+            self::$active = session_status() === PHP_SESSION_ACTIVE;
         }
         self::$started = true;
     }
@@ -203,7 +229,56 @@ final class Session
     public static function verifyCsrf(?string $token): bool
     {
         self::start();
-        $expected = (string) ($_SESSION['_csrf'] ?? '');
-        return $expected !== '' && is_string($token) && hash_equals($expected, $token);
+
+        // No token issued at all: the session did not survive the round trip,
+        // so there is nothing to compare against. authFailed() reports that
+        // case separately because the remedy is completely different.
+        if (($_SESSION['_csrf'] ?? '') === '') {
+            return false;
+        }
+
+        $expected = (string) $_SESSION['_csrf'];
+        if (is_string($token) && hash_equals($expected, $token)) {
+            return true;
+        }
+
+        // The session carried a token, but not the one the form submitted. If
+        // this browser is presenting several session cookies, PHP may have
+        // picked a different one on this request; those duplicates are expired
+        // on the next request, after which the form works. Record why, so the
+        // banner can say "try again" rather than "expired".
+        if (self::hasDuplicateCookie()) {
+            $_SESSION['_csrf_shadow'] = true;
+        }
+
+        return false;
+    }
+
+    /** False when PHP refused to start a session for this request. */
+    public static function isActive(): bool
+    {
+        self::start();
+        return self::$active;
+    }
+
+    /** True when the browser sent more than one cookie under our session name. */
+    public static function hasDuplicateCookie(): bool
+    {
+        $name = (string) session_name();
+        $seen = 0;
+        foreach (explode(';', (string) ($_SERVER['HTTP_COOKIE'] ?? '')) as $pair) {
+            $eq = strpos($pair, '=');
+            if ($eq !== false && trim(substr($pair, 0, $eq)) === $name) {
+                $seen++;
+            }
+        }
+        return $seen > 1;
+    }
+
+    /** True when this request started a session PHP had no cookie for. */
+    public static function isFreshSession(): bool
+    {
+        self::start();
+        return !isset($_SESSION['_started_at']);
     }
 }

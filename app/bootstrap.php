@@ -6,6 +6,15 @@ declare(strict_types=1);
  * No external dependencies -- this application runs on a stock PHP 8.1+ build.
  */
 
+// Buffer everything from the first line. Any stray byte before session_start()
+// — a warning, a byte-order mark in some included file, a blank line after a
+// closing tag — would otherwise force PHP to send headers early, and a session
+// cannot start after that. The buffer makes such output harmless instead of
+// turning it into "every form submission is rejected".
+if (PHP_SAPI !== 'cli' && ob_get_level() === 0) {
+    ob_start();
+}
+
 spl_autoload_register(static function (string $class): void {
     $prefix = 'MobiStock\\';
     if (!str_starts_with($class, $prefix)) {

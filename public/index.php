@@ -11,6 +11,15 @@ declare(strict_types=1);
 
 use MobiStock\Core\App;
 
+// Start buffering before anything else can emit a byte. A stray newline or
+// warning here would send headers early, and PHP cannot start a session after
+// that: the CSRF token would then be regenerated on every request and every
+// form would be rejected. bootstrap.php buffers too; this closes the gap for
+// the front controller itself.
+if (PHP_SAPI !== 'cli' && ob_get_level() === 0) {
+    ob_start();
+}
+
 // public/ is an implementation detail, never part of the address: the app
 // lives at the install directory (or at / when public/ is the document root).
 // A request that still carries the segment gets one permanent redirect to the
