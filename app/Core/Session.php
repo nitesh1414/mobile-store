@@ -30,6 +30,10 @@ final class Session
             // any of them starting a session can clobber it. Keep a trailing
             // slash so it behaves as a directory prefix.
             $cookiePath = self::cookiePath();
+            session_name('mobistock_session');
+
+            // The name must be known before the cookie is inspected below.
+            self::dropShadowedCookie();
 
             session_set_cookie_params([
                 'lifetime' => 0,
@@ -38,7 +42,6 @@ final class Session
                 'samesite' => 'Lax',
                 'secure'   => $https,
             ]);
-            session_name('mobistock_session');
 
             // On a shared host the default session directory may be shared with
             // other applications too. Keeping our files to ourselves avoids a
@@ -54,6 +57,13 @@ final class Session
             }
 
             @session_start();
+
+            // Marks a session this browser actually carried over. Its absence
+            // on a POST means the token came from a session that no longer
+            // exists, which AuthController reports instead of failing silently.
+            if (session_status() === PHP_SESSION_ACTIVE && !isset($_SESSION['_started_at'])) {
+                $_SESSION['_started_at'] = time();
+            }
         }
         self::$started = true;
     }
@@ -68,6 +78,63 @@ final class Session
     {
         $base = \MobiStock\Core\Request::basePath();
         return $base === '' ? '/' : $base . '/';
+    }
+
+    /**
+     * Recover from a shadowed session cookie.
+     *
+     * A cookie scoped to "/" is sent to every path on the host. If this install
+     * previously set one — or another PHP app on the same host did — the
+     * browser sends both cookies and PHP reads whichever appears FIRST in the
+     * header. When that is the stale one, its session file is long gone, the
+     * CSRF token cannot match, and sign-in silently bounces back to the form
+     * with no explanation. $_COOKIE holds only the winning value, so the
+     * duplicate is invisible from PHP except in the raw header.
+     *
+     * When a duplicate is present we cannot tell which one PHP honoured, so we
+     * expire both and start a clean session: a fresh cookie beats a correct
+     * diagnosis of an unreadable one. Normal requests (a single cookie) are
+     * untouched.
+     */
+    private static function dropShadowedCookie(): void
+    {
+        if (PHP_SAPI === 'cli' || headers_sent()) {
+            return;
+        }
+
+        $name = (string) session_name();
+        $header = (string) ($_SERVER['HTTP_COOKIE'] ?? '');
+        $seen = 0;
+
+        foreach (explode(';', $header) as $pair) {
+            $eq = strpos($pair, '=');
+            if ($eq !== false && trim(substr($pair, 0, $eq)) === $name) {
+                $seen++;
+            }
+        }
+
+        if ($seen < 2) {
+            return;
+        }
+
+        $own = self::cookiePath();
+
+        // Expire every scope the duplicate could have been issued under.
+        foreach (array_unique(['/', rtrim($own, '/'), rtrim(dirname($own), '/')]) as $scope) {
+            if ($scope === '' || $scope === '.') {
+                continue;
+            }
+            setcookie($name, '', [
+                'expires'  => time() - 3600,
+                'path'     => $scope === '/' ? '/' : $scope . '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+
+        // And do not resume whichever one PHP picked.
+        unset($_COOKIE[$name]);
+        session_id('');
     }
 
     public static function get(string $key, mixed $default = null): mixed

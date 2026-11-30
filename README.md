@@ -205,7 +205,12 @@ Check, in order:
    the install directory so other apps on the same `localhost` cannot clobber
    it. If you moved the folder, the derived path is wrong; set `APP_BASE_URL`
    in `.env` (for example `APP_BASE_URL=/LIVEpro/mobile-app`).
-3. **An expired form** — submitting a page left open overnight now redirects to
+3. **A duplicate cookie** — the most common cause after an upgrade. A cookie
+   scoped to `/` and one scoped to the install directory both get sent; PHP
+   reads whichever comes first, and a stale one wins. The app now detects the
+   duplicate, expires both and starts clean, but the sure fix is to clear
+   cookies for the site once.
+4. **An expired form** — submitting a page left open overnight now redirects to
    `/login` with *"Your session expired"* instead of showing a bare 419 page.
 
 `storage/logs/php-error.log` records anything PHP itself complained about.

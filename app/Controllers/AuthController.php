@@ -21,6 +21,34 @@ final class AuthController extends Controller
         return Response::redirect(Auth::check() ? '/dashboard' : '/login');
     }
 
+    /** @return list<array{type:string,message:string}> */
+    private function loginFlashes(): array
+    {
+        $flashes = Session::takeFlash();
+
+        // The browser came back without a usable session. This lives in the
+        // query string on purpose: a session flash cannot survive the very
+        // failure it is meant to explain.
+        if ($this->request->string('retry') === 'session') {
+            array_unshift($flashes, [
+                'type'    => 'error',
+                'message' => 'Your browser did not keep the sign-in session, so the form was rejected. '
+                    . 'Clear cookies for this site and try again.',
+            ]);
+        }
+
+        // A rejected CSRF token from App::errorResponse(), reported here for
+        // the same reason: a flash stored in a dead session explains nothing.
+        if ($this->request->string('expired') === '1') {
+            array_unshift($flashes, [
+                'type'    => 'error',
+                'message' => 'That form had expired, so it was not submitted. Please try again.',
+            ]);
+        }
+
+        return $flashes;
+    }
+
     public function showLogin(): Response
     {
         if (Auth::check()) {
@@ -28,7 +56,7 @@ final class AuthController extends Controller
         }
         return Response::html(View::render('auth/login', [
             'title'   => 'Sign in',
-            'flashes' => Session::takeFlash(),
+            'flashes' => $this->loginFlashes(),
             'csrf'    => Session::csrfToken(),
             'errors'  => Session::get('_errors', []),
             'email'   => (string) Session::get('_old_email', ''),
@@ -56,6 +84,14 @@ final class AuthController extends Controller
             Session::put('_errors', $errors);
             Session::put('_old_email', $email);
             return Response::redirect('/login');
+        }
+
+        // A fresh session carries no token for the form that was just posted,
+        // which means the browser and the server disagree about the session
+        // cookie. Say so on the way back: a silent return to an identical form
+        // is indistinguishable from a button that does nothing.
+        if (Session::get('_started_at') === null) {
+            return Response::redirect('/login?retry=session');
         }
 
         $user = Auth::attempt($email, $password);

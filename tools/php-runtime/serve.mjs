@@ -179,9 +179,16 @@ function watchWorkspace() {
 // sub-directory installs behave the same as a domain root.
 const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/$/, '');
 
+// The shipped root .htaccess forwards the whole project into public/, which
+// makes SCRIPT_NAME end in "/public/index.php" while the visitor's URL has no
+// /public in it. That mismatch is where sub-directory installs break, so it
+// must be reproducible here. REWRITE_PUBLIC=1 turns it on.
+const REWRITE_PUBLIC = process.env.REWRITE_PUBLIC === '1';
+const SCRIPT_DIR = REWRITE_PUBLIC ? `${BASE_PATH}/public` : BASE_PATH;
+
 const bootstrap = `<?php
 // Entry shim: the front controller expects to be the script named index.php
-$_SERVER['SCRIPT_NAME'] = '${BASE_PATH}/index.php';
+$_SERVER['SCRIPT_NAME'] = '${SCRIPT_DIR}/index.php';
 $_SERVER['SCRIPT_FILENAME'] = '/workspace/public/index.php';
 require '/workspace/public/index.php';
 `;

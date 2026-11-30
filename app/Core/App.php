@@ -72,7 +72,10 @@ final class App
         // browser's session cookie had already gone and no form could recover.
         if ($status === 401 || $status === 419) {
             Session::flash('error', $message);
-            return Response::redirect('/login');
+            // The flash rides in the session. When the session itself is what
+            // failed, it will not survive the redirect either, so the reason
+            // also goes in the query string where nothing can lose it.
+            return Response::redirect($status === 419 ? '/login?expired=1' : '/login');
         }
 
         if ($status === 403) {
