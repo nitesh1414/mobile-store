@@ -6,7 +6,7 @@
  * @var string $title
  */
 use MobiStock\Core\Config;
-$storeName = (string) Config::get('STORE_NAME', 'MobiStock');
+$storeName = \MobiStock\Core\Settings::storeName();
 ?>
 <!doctype html>
 <html lang="en">

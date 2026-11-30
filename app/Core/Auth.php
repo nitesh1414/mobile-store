@@ -126,6 +126,12 @@ final class Auth
         return (int) (self::user()['id'] ?? 0);
     }
 
+    /** @return array<string, mixed>|null */
+    public static function current(): ?array
+    {
+        return self::user();
+    }
+
     public static function role(): string
     {
         return (string) (self::user()['role'] ?? 'guest');

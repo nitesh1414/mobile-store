@@ -155,3 +155,26 @@ if (!function_exists('status_badge')) {
         return $map[strtolower($status)] ?? ['badge-muted', ucfirst($status)];
     }
 }
+
+if (!function_exists('render_partial')) {
+    /**
+     * Render a view partial with its own variables and return the markup.
+     *
+     * Unlike a bare include this cannot leak or clash with the caller's
+     * variables, which keeps the list screens readable when a page includes
+     * two partials with overlapping data.
+     *
+     * @param array<string, mixed> $data
+     */
+    function render_partial(string $partial, array $data = []): string
+    {
+        $path = __DIR__ . '/../Views/partials/' . $partial . '.php';
+        if (!is_file($path)) {
+            return '';
+        }
+        extract($data, EXTR_SKIP);
+        ob_start();
+        include $path;
+        return (string) ob_get_clean();
+    }
+}

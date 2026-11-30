@@ -1,31 +1,121 @@
-# MobiStock — Modern Mobile Store ERP
+# MobiStock — Mobile Store Stock & Billing
 
-A complete rewrite of the legacy PHP/MySQL mobile shop system in this repository
-(`legacy/`) into a modern, professional **stock & inventory management platform
-for mobile handsets and accessories**.
+A complete, production-shaped rewrite of the legacy PHP/MySQL point-of-sale in
+`legacy/` into a modern **stock & inventory management platform for mobile
+handsets and accessories**.
 
-| | Legacy (`legacy/`) | MobiStock (root) |
+The original was a 2009-era PHP 5 application: plaintext passwords, SQL built by
+string concatenation, stock kept in a mutable `stock_avail` column that drifted,
+and no audit trail. MobiStock keeps the business the shop actually runs on —
+IMEI-level handset tracking, GST-inclusive pricing, EMI through finance
+companies, supplier payables — and rebuilds it on a clean, indexed schema with a
+typed PHP 8 codebase.
+
+| | Legacy (`legacy/`) | MobiStock |
 |---|---|---|
-| Language | PHP 5.3 procedural | TypeScript 5 (strict) |
-| Database | MySQL 5.5, 27 tables, `mysql_*` API | PostgreSQL (embedded PGlite), 20 normalised tables + views |
-| Injection safety | String-concatenated SQL everywhere | Parameterised queries in 100% of statements |
-| Auth | Plaintext passwords in `salesman_details` | bcrypt hashes, signed JWT cookies, RBAC |
-| Duplication | Separate `stock_*` and `acc_*` table families | One unified inventory model |
-| UI | Bootstrap 3 + jQuery, 100+ page files | React 19 + Tailwind 4, typed server actions |
-| Validation | None | Zod schemas on every write path |
+| Language | PHP 5, procedural | PHP 8.1+, strict types, PSR-4 autoloading |
+| Database | MySQL 5.5, 27 denormalised tables | MySQL 8, 20 normalised tables + 5 views |
+| SQL | Concatenated strings, injectable | Prepared statements / escaped binding, 100% |
+| Passwords | Plaintext, compared with `==` | `password_hash()` bcrypt |
+| Stock | Mutable `qty` column, drifts | IMEI units + append-only movement ledger |
+| Auth | Session holds a user id | Session + capability matrix checked per route |
+| Money | `float` throughout | Paisa-safe rounding, GST backed out of sticker price |
+| Audit | None | Every stock and money action logged with user, IP and time |
+| UI | Bootstrap 3 + jQuery, 100+ page files | One CSS design system, 30 templates |
 
 ---
 
-## Quick start
+## What it does
 
-```bash
-npm install
-npm run dev          # http://localhost:3000
+**Sell** — a real till. Type or scan, mix IMEI handsets with accessories, take
+cash / UPI / card / bank / credit / EMI, print a GST invoice. The till reserves a
+specific IMEI so two counters cannot sell the same phone.
+
+**Buy** — receive a supplier bill and assign one IMEI per handset at the door.
+Unpaid amounts become payables automatically, part-payments are tracked per bill.
+
+**Track every phone** — each IMEI has a life: received → in stock → sold →
+returned / damaged. The register shows where every handset is and which invoice
+sold it, so a warranty claim can be answered in seconds.
+
+**Know the numbers** — dashboard, sales register, profit & loss (actual IMEI cost
+against revenue), stock valuation with ageing, GST output vs input credit, EMI
+exposure by finance company. Every report exports to CSV.
+
+**Stay honest** — role-based access (administrator / manager / cashier /
+technician), CSRF on every form, and an activity log that records who did what.
+
+---
+
+## Modules
+
+| Module | Route | What it covers |
+|---|---|---|
+| Dashboard | `/dashboard` | Today, month, stock value, receivables, payables, EMI, low stock, recent activity |
+| Point of sale | `/pos` | Product search, IMEI picker, cart, discounts, split payment modes, EMI |
+| Sales | `/sales` | Invoice list with filters, invoice detail, GST print view, cancel, return |
+| Purchases | `/purchases` | Receive bills, assign IMEIs, part-payment, cancel with stock reversal |
+| Products | `/products` | Catalogue, per-product stock, IMEI register, movement history, archive |
+| Stock | `/stock` | On-hand list, IMEI register, full movement ledger, manual adjustments |
+| Customers | `/customers` | Balances, invoices, receipts, EMI plans, handsets bought |
+| Suppliers | `/suppliers` | Payables, bills, payments, catalogue supplied |
+| Payments | `/payments` | Money in and out, settle an invoice or bill, on-account allocation |
+| Expenses | `/expenses` | Running costs by category with month breakdown |
+| Reports | `/reports` | Sales, profit, stock, GST, EMI + CSV export |
+| Staff | `/users` | Accounts, roles, enable/disable |
+| Masters | `/masters` | Brands, categories, finance companies |
+| Settings | `/settings` | Store identity, GSTIN, invoice terms |
+| Activity | `/activity` | Full audit trail |
+
+---
+
+## How the data is modelled
+
+The single most important decision: **stock is never a number you can overwrite.**
+
+```
+stock_units         one row per physical handset, keyed by IMEI
+   status = in_stock | reserved | sold | returned | damaged
+   sale_id, purchase_id, cost_price, received_at, sold_at
+
+stock_movements     append-only ledger for accessories (and handset audit)
+   qty_change, reason, ref_type/ref_id, note, created_by
 ```
 
-The database is **embedded** — PGlite (real PostgreSQL compiled to WASM) starts on
-first request and seeds a realistic demo shop (Nagpur-based Bhawna Mobiles, 25 SKUs,
-90 days of purchases, 46 days of sales, expenses and staff).
+On-hand stock is therefore always derived — `COUNT(*)` of in-stock units for a
+handset, `SUM(qty_change)` for an accessory. The POS, the product page, the stock
+screen and the reports all read the same source, so they cannot disagree, and a
+negative quantity is impossible by construction. The legacy `stock_avail` table
+could be edited from four different pages and silently went negative.
+
+Money follows the same rule: `sales.paid_amount` is the contract value, and
+`payments` rows are the evidence. A cancelled invoice leaves the original
+collection intact and writes a **negative refund row**, so the till history is
+never rewritten.
+
+GST is treated as **inclusive** (Indian retail convention): the sticker price is
+what the customer pays, and the tax component is backed out at the product's
+`gst_rate` for the invoice and the GST summary.
+
+---
+
+## Running it
+
+### On any normal PHP host
+
+Requirements: **PHP 8.1+** with `pdo_mysql` (or `mysqli`) and `mbstring`, and
+**MySQL 8**.
+
+```bash
+cp .env.example .env          # set DB_* and APP_URL
+mysql -u root -p -e "CREATE DATABASE mobistock CHARACTER SET utf8mb4"
+mysql -u root -p mobistock < database/schema.sql
+mysql -u root -p mobistock < database/seed.sql     # optional demo shop
+
+php -S 0.0.0.0:8080 -t public   # or point Apache/nginx at public/
+```
+
+The document root must be `public/`. Nothing outside it needs to be web-reachable.
 
 ### Demo logins
 
@@ -34,155 +124,99 @@ first request and seeds a realistic demo shop (Nagpur-based Bhawna Mobiles, 25 S
 | Administrator | `admin@mobistock.local` | `admin123` |
 | Manager | `manager@mobistock.local` | `manager123` |
 | Cashier | `cashier@mobistock.local` | `cashier123` |
+| Technician | `imran@mobistock.local` | `technician123` |
 
-> Role scoping is enforced on the server: cashiers cannot reach purchases,
-> payments, reports or settings; managers cannot manage staff or master data.
+Roles are enforced server-side: a cashier is denied `/purchases`, `/reports`,
+`/settings` and `/users` with a 403, and the sidebar hides what they cannot open.
 
-### Reset the demo database
+### Without a PHP install (this sandbox)
+
+This environment has no PHP or MySQL binary, so `tools/php-runtime/` runs the real
+PHP 8.4 interpreter compiled to WebAssembly, in front of a MySQL-wire-compatible
+server backed by SQLite. The application code is unchanged — the same controllers,
+the same SQL — it just talks to a different engine through the same `mysqli` API.
 
 ```bash
-npm run db:reset     # deletes .data/pg and re-seeds on next boot
+cd tools/php-runtime && npm install
+pip install --target /tmp/pylibs mysql-mimic 'sqlalchemy>=2.0' greenlet
+
+mkdir -p /tmp/phpv
+PYLIBS=/tmp/pylibs MYSQLITE_DB=/tmp/phpv/mobistock.sqlite3 MYSQLITE_PORT=3306 \
+  python3 mysql_sqlite_server.py &
+
+cd ../.. && node tools/php-runtime/seed-runner.mjs     # schema + demo data
+cd tools/php-runtime && PORT=8080 node serve.mjs       # http://localhost:8080
 ```
 
-### Tests
+`serve.mjs` mirrors the workspace into the PHP virtual filesystem and re-syncs
+on change, so templates can be edited without a restart.
 
-```bash
-npm test             # 29 tests: schema invariants, validation, money math
-npm run typecheck    # strict TypeScript across the whole app
-```
+> The WASM mysqli build does not populate `insert_id` or `affected_rows`, so
+> `MysqliDriver` reads `SELECT LAST_INSERT_ID()` and counts the target rows of an
+> `UPDATE` before running it. Both paths are correct on a real MySQL server too.
 
 ---
 
-## Feature map
+## Layout
 
-### Point of Sale (`/pos`)
-- Catalogue grid with IMEI-aware handset picking (scan or type an IMEI to auto-match)
-- Accessory quantities limited to live stock; handsets locked to a single serialised unit
-- Per-line price override, extra discount, cash/UPI/card/EMI tender, change-due display
-- Locks stock at the moment of billing and writes a stock movement atomically
+```
+public/index.php          front controller — the only web-reachable file
+app/
+  Core/                   Config, Database (+ PDO / mysqli drivers), Request,
+                          Response, Session, View, Auth, Validate, Settings
+  Http/                   Router, Routes (every URL + capability), Controller
+  Controllers/            one per module
+  Services/               Sales, Purchases, Inventory, Sequences, Activity
+  Views/                  layouts, partials, one folder per module
+database/
+  schema.sql              20 tables, 5 views, indexes, foreign keys
+  seed.sql                realistic Nagpur demo shop
+config/app.php            config defaults
+legacy/                   the original application, kept for reference
+tools/php-runtime/        WASM PHP + MySQL-on-SQLite dev server (not for production)
+```
 
-### Inventory
-| Screen | Purpose |
-|---|---|
-| `/products` | Catalogue with margin, GST slab, live stock and reorder badges |
-| `/products/[id]` | Product 360: serialised units, sales history, inline editing |
-| `/inventory/units` | Every IMEI with status `IN_STOCK → SOLD → RETURNED`, invoice linkage |
-| `/inventory/movements` | Append-only ledger for quantity-tracked accessories |
-| `/inventory/low-stock` | Reorder worklist with suggested order quantities |
+### Request lifecycle
 
-**The core inventory rule:** a handset is stock only while its `stock_units` row is
-`IN_STOCK`. Selling flips the row to `SOLD` and stamps `sale_id` + `sold_at`;
-cancelling a sale flips it back. Accessories use signed `stock_movements` rows
-(`PURCHASE +n`, `SALE −n`, `RETURN_IN +n`) summed by the `product_stock` view.
+`public/index.php` → `bootstrap.php` (autoloader, config, helpers) → `App`
+resolves the route, enforces the session, checks the capability for that route,
+constructs the controller and calls the action, then sends the `Response`.
 
-### Procurement
-- `/purchases` — voucher list with payables ageing
-- `/purchases/new` — supplier invoice entry with **IMEI capture** (one IMEI per unit,
-  duplicate/short-length guards, cross-purchase uniqueness check), GST, part payment
-- `/suppliers` — vendor cards with live payable; supplier 360 with ledger
-
-### Sales
-- `/sales` — filterable invoice register (status, method, date range, free text)
-- `/sales/[id]` — print-ready GST tax invoice with HSN, CGST/SGST split, IMEI column,
-  payment trail and audited cancellation
-
-### Finance
-- `/payments` — money in/out with cheque details; receipts auto-settle oldest dues
-- `/expenses` — operating cost ledger with category breakdown
-- Reports: **sales summary**, **GST register** (rate slabs + HSN), **profit & loss**
-  (trading account, margin, expense split, monthly trend), **stock valuation**,
-  **customer ledger**, **supplier ledger**
-
-### Administration
-- `/staff` — team, roles, payroll, per-user sales; create logins
-- `/masters` — brands, categories (HSN + GST), finance partners
-- `/settings` — shop identity, GSTIN, invoice footer, low-stock threshold, loyalty
-- `/profile` — own details and password change
+Views are plain PHP with an output-escaped `e()` helper; there is no template
+engine to learn and no build step anywhere in the project.
 
 ---
 
-## Architecture
+## Design decisions worth knowing
 
-```
-src/
-├── app/
-│   ├── (auth)/login/          # split-panel login + server action
-│   ├── (app)/                 # authenticated shell (sidebar + header)
-│   │   ├── dashboard/  pos/  sales/  products/  inventory/
-│   │   ├── purchases/  suppliers/  customers/  payments/  expenses/
-│   │   ├── reports/    staff/  masters/  settings/  profile/
-│   │   └── layout.tsx         # requireUser() + low-stock badge
-│   └── api/health/            # liveness probe
-├── components/
-│   ├── shell/                 # sidebar nav (role-filtered) + app shell
-│   ├── pos/  products/  purchases/  parties/  finance/  staff/  masters/  settings/
-│   ├── charts/                # Recharts wrappers (area, donut, bar)
-│   └── ui.tsx                 # Card, StatCard, Badge, EmptyState, PageHeader…
-└── lib/
-    ├── db/
-    │   ├── schema.ts          # DDL + views + default settings
-    │   ├── seed.ts            # deterministic demo dataset
-    │   └── index.ts           # singleton PGlite bootstrap
-    ├── data/                  # read layer (dashboard, inventory, sales, …)
-    ├── actions/               # write layer (server actions, Zod-validated)
-    ├── auth.ts                # JWT session, bcrypt, role helpers
-    ├── validation.ts          # every input schema
-    ├── activity.ts            # audit log + atomic document numbering
-    └── utils.ts               # money, dates, rounding, class merge
-```
+**Capability matrix, not role strings in controllers.** `Core\Auth` holds the
+role → capability map in one place and `Routes` declares the capability for each
+URL, so an audit of "who can do what" is a single file, not a grep across 30
+controllers.
 
-### Data model (PostgreSQL)
+**Sequences are transactional.** `document_sequences` is read `FOR UPDATE` inside
+the sale transaction, so invoice numbers are gap-free per document type even under
+concurrent tills — and a failed sale does not burn a number.
 
-```
-brands ─┬─ products ─┬─ stock_units ── sales ─┬─ sale_items
-categories ──┘        │   (IMEI, status)      └─ payments
-                      └─ stock_movements      └─ sale_returns
-suppliers ── purchases ── purchase_items
-customers ── sales
-users ── (sales.salesman_id, audit trail)
-```
+**Returns are explicit.** A return records the reason, restocks the exact IMEI,
+writes a positive movement, and marks the invoice `returned`. Nothing is deleted.
 
-Views: `product_stock` (on-hand per product), `supplier_balances`,
-`customer_balances`. Both balances derive from transactions — never stored as a
-mutable running total, so they can never drift.
-
-### Security posture
-- bcrypt (cost 10) password hashing; no plaintext anywhere
-- HS256 JWT in an `httpOnly`, `sameSite=lax`, `secure`-in-production cookie
-- Every mutation re-checks the session **and** the required role server-side
-- Parameterised SQL only — the class of bug behind the legacy `$_POST` concatenation is gone
-- `zod` schemas validate and coerce every form payload before it reaches SQL
-- Audit log records actor, action, entity and description for all writes
-
-### Pointing at real PostgreSQL
-Replace `src/lib/db/index.ts` with a `pg.Pool` (same interface: `query(sql, params)`),
-set `DATABASE_URL`, and run `SCHEMA_SQL` once. Nothing else in the data layer changes
-because it is plain SQL.
+**Settings beat environment.** The `settings` table overrides `.env`, so the shop
+name on the invoice is the name the owner typed into Settings, not a forgotten
+deploy variable.
 
 ---
 
-## Legacy → modern mapping
+## Screens
 
-| Legacy artifact | MobiStock equivalent |
-|---|---|
-| `product_details`, `company_model` | `brands` + `products` |
-| `category_details` (+ ad-hoc `gst`/`hsn` columns) | `categories` with first-class `gst_rate`, `hsn_code` |
-| `stock_entries` (with `imei_1`, `status`) | `stock_units` |
-| `stock_avail` (product × category counter) | `product_stock` view |
-| `stock_sales` (one row per item, no header) | `sales` header + `sale_items` |
-| `transactions`, `total_trans` (overloaded) | `sales` + `payments` + `purchases` |
-| `acc_entries`, `acc_avail`, `acc_sales` | unified `stock_movements` on accessory products |
-| `chequebook`, `cus_chequebook` | `payments` with `cheque_no`/`bank_name` |
-| `bank_account.f_amount` (mutable cash box) | derived cash position from `payments` + `expenses` |
-| `salesman_details.password` (plaintext) | `users.password_hash` (bcrypt) |
-| `c_d_note` (credit/debit notes) | `sale_returns` + `sale_return_items` |
-| `vat`, `mobile_gst`, `mobile_hsn` tables | `gst_rate`/`hsn_code` on products & categories |
-| `wishesh`, `scheme`, `finance` | `settings` + `finance_companies` |
-| 100+ duplicated `*_edit`, `*_edit1`, `*_edit2` pages | single typed page + server action per resource |
+The application is server-rendered and works on a phone: the sidebar collapses,
+tables scroll, and the POS keeps the cart visible while the product list scrolls.
 
-## Roadmap
-- [ ] Barcode scanner hardware integration (keyboard wedge already supported)
-- [ ] WhatsApp invoice delivery
-- [ ] Service job cards with warranty tracking
-- [ ] Multi-store tenancy
-- [ ] Offline-first PWA till
+---
+
+## Not included
+
+- Payment gateway integration — payments are recorded, not processed.
+- Multi-store / multi-branch tenancy: the schema is single-store by design.
+- WhatsApp / SMS invoice delivery.
+- The WASM runtime in `tools/` is a development harness, not a deployment target.

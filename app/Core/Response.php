@@ -45,6 +45,36 @@ final class Response
         ]);
     }
 
+    /**
+     * A CSV download. Rows are mapped through $map so each report keeps its
+     * own column order; a BOM keeps Excel from mangling the rupee sign.
+     *
+     * @param list<string> $head
+     * @param list<array<string,mixed>> $rows
+     * @param callable(array<string,mixed>):list<mixed> $map
+     */
+    public static function csv(string $filename, array $head, array $rows, callable $map): self
+    {
+        $handle = fopen('php://temp', 'r+');
+        if ($handle === false) {
+            return new self('', 500);
+        }
+        fwrite($handle, "\xEF\xBB\xBF");
+        fputcsv($handle, $head);
+        foreach ($rows as $row) {
+            fputcsv($handle, array_map(static fn ($v) => is_scalar($v) || $v === null ? (string) $v : '', $map($row)));
+        }
+        rewind($handle);
+        $body = (string) stream_get_contents($handle);
+        fclose($handle);
+
+        return new self($body, 200, [
+            'Content-Type'        => 'text/csv; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control'       => 'no-store',
+        ]);
+    }
+
     public function withHeader(string $name, string $value): self
     {
         $headers = $this->headers;

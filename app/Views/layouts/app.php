@@ -9,9 +9,9 @@
  * @var list<array{type:string,message:string}> $flashes
  */
 
-use MobiStock\Core\Config;
+use MobiStock\Core\Settings;
 
-$storeName = (string) Config::get('STORE_NAME', 'MobiStock');
+$storeName = Settings::storeName();
 $navGroups = [
     'Sell' => [
         ['/dashboard', 'Dashboard', 'dashboard.view', 'M3 12l9-9 9 9M5 10v10h14V10'],

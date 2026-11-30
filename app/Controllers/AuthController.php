@@ -32,7 +32,7 @@ final class AuthController extends Controller
             'csrf'    => Session::csrfToken(),
             'errors'  => Session::get('_errors', []),
             'email'   => (string) Session::get('_old_email', ''),
-            'store'   => (string) Config::get('STORE_NAME', 'MobiStock'),
+            'store'   => \MobiStock\Core\Settings::storeName(),
             'demoUsers' => $this->demoUsers(),
         ], 'minimal'));
     }

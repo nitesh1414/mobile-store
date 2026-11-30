@@ -313,6 +313,12 @@ def _rewrite_functions(sql: str) -> str:
     # ---- LIMIT offset, count -> LIMIT count OFFSET offset
     sql = re.sub(r"\bLIMIT\s+(\d+)\s*,\s*(\d+)", r"LIMIT \2 OFFSET \1", sql, flags=re.I)
 
+    # ---- SELECT ... FOR UPDATE / LOCK IN SHARE MODE
+    # SQLite has no row locks: a write transaction is exclusive, which gives
+    # the same guarantee the application relies on. Drop the clause.
+    sql = re.sub(r"\s+FOR\s+UPDATE(\s+(NOWAIT|SKIP\s+LOCKED))?", "", sql, flags=re.I)
+    sql = re.sub(r"\s+LOCK\s+IN\s+SHARE\s+MODE", "", sql, flags=re.I)
+
     # ---- boolean literals
     sql = re.sub(r"(?<![\w'])TRUE(?![\w'])", "1", sql, flags=re.I)
     sql = re.sub(r"(?<![\w'])FALSE(?![\w'])", "0", sql, flags=re.I)

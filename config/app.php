@@ -19,6 +19,7 @@ return [
         'user'     => 'DB_USER            mobistock_app',
         'password' => 'DB_PASSWORD        secret',
         'socket'   => 'DB_SOCKET          optional, e.g. /var/run/mysqld/mysqld.sock',
+        'driver'   => 'DB_DRIVER          pdo (default) | mysqli',
     ],
     'store' => [
         'name'     => 'STORE_NAME         MobiStock',

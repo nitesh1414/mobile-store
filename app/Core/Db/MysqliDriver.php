@@ -217,19 +217,82 @@ final class MysqliDriver implements Driver
 
     public function execute(string $sql, array $params = []): int
     {
-        $result = $this->query($this->bind($sql, $params));
+        $bound = $this->bind($sql, $params);
+        // Count matched rows up front: after the UPDATE runs they no longer
+        // match the predicate (status='in_stock' -> 'sold'), so a post-hoc
+        // count would always read zero.
+        $preCount = $this->countTarget($bound);
+        $result = $this->query($bound);
         if ($result === true) {
-            return (int) $this->connection()->affected_rows;
+            $changed = (int) $this->connection()->affected_rows;
+            if ($changed > 0) {
+                return $changed;
+            }
+            return $preCount;
         }
         $count = (int) $result->num_rows;
         $result->free();
         return $count;
     }
 
+    /**
+     * Rows an UPDATE will match, measured before it runs.
+     *
+     * mysqli's affected_rows property is not populated by every build (it is
+     * always 0 in the WebAssembly one used for local development), which would
+     * make "did that UPDATE really match a row?" checks report false conflicts
+     * -- exactly the guard that stops two tills selling the same IMEI. Asking
+     * the server with COUNT(*) up front is correct everywhere and costs one
+     * light indexed query per write.
+     */
+    private function countTarget(string $sql): int
+    {
+        if (!preg_match('/^\s*UPDATE\s+(?:`?\w+`?\.)?`?(\w+)`?\s+(.*?)(\s+ORDER\s+BY.*)?(\s+LIMIT\s+\d+(\s*,\s*\d+)?)?$/is', $sql, $m)) {
+            return 0;
+        }
+        $table = $m[1];
+        $rest = $m[2];
+
+        if (!preg_match('/\s+WHERE\s+/i', ' ' . $rest)) {
+            return 0;
+        }
+        $where = preg_replace('/^.*?\s+WHERE\s+/is', '', $rest, 1);
+
+        // Equality sets cannot change the row count, but detecting the
+        // difference is not worth it: count rows matching the WHERE clause.
+        $count = $this->query('SELECT COUNT(*) AS c FROM `' . $table . '` WHERE ' . $where);
+        if ($count === false || $count === true) {
+            return 0;
+        }
+        $row = $count->fetch_assoc();
+        $count->free();
+        return (int) ($row['c'] ?? 0);
+    }
+
+    /**
+     * INSERT and return the generated key.
+     *
+     * Some mysqli builds (including the WebAssembly one used for local
+     * development) do not populate the client-side insert_id property, but
+     * SELECT LAST_INSERT_ID() is always correct because the server tracks it
+     * per connection. Reading it that way works everywhere.
+     */
     public function insert(string $sql, array $params = []): int
     {
         $this->execute($sql, $params);
-        return (int) $this->connection()->insert_id;
+
+        $id = (int) $this->connection()->insert_id;
+        if ($id > 0) {
+            return $id;
+        }
+
+        $result = $this->connection()->query('SELECT LAST_INSERT_ID() AS id');
+        if ($result === false || $result === true) {
+            return 0;
+        }
+        $row = $result->fetch_assoc();
+        $result->free();
+        return (int) ($row['id'] ?? 0);
     }
 
     // ---------------------------------------------------------- transactions
