@@ -205,12 +205,18 @@ Check, in order:
    the install directory so other apps on the same `localhost` cannot clobber
    it. If you moved the folder, the derived path is wrong; set `APP_BASE_URL`
    in `.env` (for example `APP_BASE_URL=/LIVEpro/mobile-app`).
-3. **A duplicate cookie** — the most common cause after an upgrade. A cookie
+3. **A cookie left by the old Next.js version.** That app stored a JWT under
+   `mobistock_session` at path `/`. PHP adopts any same-named cookie as its
+   session ID, and a JWT contains characters PHP cannot use, so it starts an
+   empty session on every request and every form fails. The session cookie is
+   now called `mobistock_sid` and the legacy one is deleted on first request,
+   so this heals itself on reload.
+4. **A duplicate cookie** — the most common cause after an upgrade. A cookie
    scoped to `/` and one scoped to the install directory both get sent; PHP
    reads whichever comes first, and a stale one wins. The app now detects the
    duplicate, expires both and starts clean, but the sure fix is to clear
    cookies for the site once.
-4. **An expired form** — submitting a page left open overnight now redirects to
+5. **An expired form** — submitting a page left open overnight now redirects to
    `/login` with *"Your session expired"* instead of showing a bare 419 page.
 
 `storage/logs/php-error.log` records anything PHP itself complained about.

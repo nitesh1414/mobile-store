@@ -9,6 +9,13 @@ namespace MobiStock\Core;
  */
 final class Session
 {
+    /**
+     * Session cookie name. Distinct from the legacy "mobistock_session" on
+     * purpose: browsers that still hold that cookie must not be able to hand
+     * PHP a value it cannot parse.
+     */
+    private const COOKIE = 'mobistock_sid';
+
     private static bool $started = false;
     private static bool $active = false;
 
@@ -44,10 +51,31 @@ final class Session
             // any of them starting a session can clobber it. Keep a trailing
             // slash so it behaves as a directory prefix.
             $cookiePath = self::cookiePath();
-            session_name('mobistock_session');
+
+            // The retired Next.js version of this app stored a JWT under the
+            // cookie name "mobistock_session". Browsers still hold it, scoped
+            // to "/", and PHP adopts any same-named cookie as its session ID.
+            // A JWT contains "." and "_", which are outside PHP's session-id
+            // alphabet, so session_start() rejects it and starts a fresh empty
+            // session on every request — the CSRF token then never survives a
+            // round trip and every form is rejected. A new name sidesteps the
+            // whole class of collision without asking anyone to clear cookies.
+            session_name(self::COOKIE);
 
             // The name must be known before the cookie is inspected below.
             self::dropShadowedCookie();
+
+            // Belt and braces: if a cookie under this name still carries bytes
+            // PHP cannot use as a session id (a legacy JWT, or garbage), throw
+            // it away before session_start() reads it. Otherwise PHP adopts the
+            // value, fails to store anything, and silently restarts a session
+            // on every request.
+            self::rejectUnusableSessionId();
+
+            // The old cookie is dead weight at best: it holds a signed identity
+            // from the retired app, which nothing reads any more. Expire it so
+            // it stops travelling on every request to this host.
+            self::expireLegacyCookie();
 
             session_set_cookie_params([
                 'lifetime' => 0,
@@ -104,6 +132,91 @@ final class Session
     {
         $base = \MobiStock\Core\Request::basePath();
         return $base === '' ? '/' : $base . '/';
+    }
+
+    /**
+     * Discard a session cookie whose value cannot be a PHP session id.
+     *
+     * PHP accepts only [A-Za-z0-9,-] in a session id. Given anything else it
+     * does not adopt it — but it also does not warn, and the session it starts
+     * in its place is empty, so the failure surfaces much later as a CSRF
+     * mismatch on every form. Catching it here turns that into a clean new
+     * session and a cookie the browser will replace.
+     */
+    private static function rejectUnusableSessionId(): void
+    {
+        if (PHP_SAPI === 'cli' || headers_sent()) {
+            return;
+        }
+
+        $name = (string) session_name();
+        $value = $_COOKIE[$name] ?? null;
+        if (!is_string($value) || $value === '') {
+            return;
+        }
+
+        if (preg_match('/^[A-Za-z0-9,-]+$/', $value) === 1) {
+            return;
+        }
+
+        unset($_COOKIE[$name]);
+        $_SERVER['HTTP_COOKIE'] = self::removeCookieFromHeader(
+            (string) ($_SERVER['HTTP_COOKIE'] ?? ''),
+            $name
+        );
+        session_id('');
+
+        // Clear it at every plausible scope so the browser stops sending it.
+        foreach (array_unique(['/', rtrim(self::cookiePath(), '/'), rtrim(dirname(self::cookiePath()), '/')]) as $scope) {
+            if ($scope === '' || $scope === '.') {
+                continue;
+            }
+            setcookie($name, '', [
+                'expires'  => time() - 3600,
+                'path'     => $scope === '/' ? '/' : $scope . '/',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+        }
+    }
+
+    /**
+     * Remove the retired "mobistock_session" cookie.
+     *
+     * It was a JWT under a "/" path from the Next.js app this replaced. It is
+     * no longer read, and leaving it in place only invites the next person to
+     * misread it as the current session.
+     */
+    private static function expireLegacyCookie(): void
+    {
+        if (PHP_SAPI === 'cli' || headers_sent()) {
+            return;
+        }
+        if (!str_contains((string) ($_SERVER['HTTP_COOKIE'] ?? ''), 'mobistock_session=')) {
+            return;
+        }
+        setcookie('mobistock_session', '', [
+            'expires'  => time() - 3600,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    /** Strip one cookie from a Cookie header string. */
+    private static function removeCookieFromHeader(string $header, string $name): string
+    {
+        $kept = [];
+        foreach (explode(';', $header) as $pair) {
+            $eq = strpos($pair, '=');
+            if ($eq !== false && trim(substr($pair, 0, $eq)) === $name) {
+                continue;
+            }
+            if (trim($pair) !== '') {
+                $kept[] = trim($pair);
+            }
+        }
+        return implode('; ', $kept);
     }
 
     /**
